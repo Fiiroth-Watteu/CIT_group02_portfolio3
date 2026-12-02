@@ -8,6 +8,16 @@ export const titlesRouter = Router();
 
 const MODES: SearchMode[] = ['weighted', 'best', 'exact'];
 
+//search routes
+//simple search (1 input)
+// GET /api/titles?q=...&mode=simple  
+
+//structured search (4 inputs)
+// GET /api/titles?q=...
+/*titlesRouter.get('/', async (req, res) => {
+
+});*/
+
 // GET /api/titles?q=…&q=…&mode=weighted|best|exact   200 | 400
 titlesRouter.get('/', async (req, res) => {
   // q may be repeated: ?q=adams&q=mads mikkelsen
