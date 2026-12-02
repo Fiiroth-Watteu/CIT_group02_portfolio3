@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { readPageParams, makePage } from '../paging.js';
-import { searchTitles, getSimilarMovies, titleExists, type SearchMode} from '../data/titles.js';
+import { searchTitles, getSimilarMovies, titleExists, type SearchMode, simpleSearch} from '../data/titles.js';
 import { toTitleSearchItem } from '../mappers/titles.js';
 import { getPopularActors } from '../data/persons.js';
 
@@ -11,9 +11,18 @@ const MODES: SearchMode[] = ['weighted', 'best', 'exact'];
 //search routes
 //simple search (1 input)
 // GET /api/titles?q=...&mode=simple  
+titlesRouter.get('/', async (req, res) => {
+  const search = String(req.query.q ?? '');
+  if (search.length === 0) {
+    return res.status(400).json({ error: 'Query parameter q is required' });
+  }
+  const params = readPageParams(req.query);
+  const rows = await simpleSearch(search, params.limit, params.offset);
+  res.json(makePage(rows.map(toTitleSearchItem), params, req.originalUrl));
+});
 
 //structured search (4 inputs)
-// GET /api/titles?q=...
+// GET /api/titles?title=…&plot=…&characters=…&person=…&mode=structured
 /*titlesRouter.get('/', async (req, res) => {
 
 });*/
