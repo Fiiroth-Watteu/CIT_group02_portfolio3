@@ -12,38 +12,34 @@ export async function getBookmarks(user: number, limit: number, offset: number):
     return result.rows;
 }
 
-export interface ResultString {
-    message: string;
-}
-
-export async function bookmarkTitle(user: number, title: string): Promise<ResultString[]>{
-    const result = await pool.query<ResultString>(
-        `SELECT create_title_bookmark($1, $2)`, [user, title]
+export async function bookmarkTitle(user: number, title: string): Promise<string>{
+    const result = await pool.query<{message: string}>(
+        `SELECT create_title_bookmark($1, $2) AS message`, [user, title]
     );
 
-    return result.rows;
+    return result.rows[0].message;
 }
 
-export async function deleteBookmarkTitle(user: number, title: string): Promise<ResultString[]>{
-    const result = await pool.query<ResultString>(
-        `SELECT delete_title_bookmark($1, $2)`, [user, title]
+export async function deleteBookmarkTitle(user: number, title: string): Promise<string>{
+    const result = await pool.query<{message: string}>(
+        `SELECT delete_title_bookmark($1, $2) AS message`, [user, title]
     );
 
-    return result.rows;
+    return result.rows[0].message;
 }
 
-export async function bookmarkPerson(user: number, person: string): Promise<ResultString[]>{
-    const result = await pool.query<ResultString>(
-        `SELECT create_person_bookmark($1, $2)`, [user, person]
+export async function bookmarkPerson(user: number, person: string): Promise<string>{
+    const result = await pool.query<{message: string}>(
+        `SELECT create_person_bookmark($1, $2) AS message`, [user, person]
     );
 
-    return result.rows;
+    return result.rows[0].message;
 }
 
-export async function deleteBookmarkPerson(user: number, person: string): Promise<ResultString[]>{
-    const result = await pool.query<ResultString>(
-        `SELECT delete_person_bookmark($1, $2)`, [user, person]
+export async function deleteBookmarkPerson(user: number, person: string): Promise<string>{
+    const result = await pool.query<{message: string}>(
+        `SELECT delete_person_bookmark($1, $2) AS message`, [user, person]
     );
 
-    return result.rows;
+    return result.rows[0].message;
 }
