@@ -10,7 +10,7 @@ export interface Resultrows {
 export async function simpleSearch(input: string, limit: number, offset: number): Promise<Resultrows[]>{
     //wip
     const result = await pool.query<Resultrows>(
-        `SELECT String_search($1,,$2,$3)`, [input, limit, offset]
+        `SELECT String_search($1,$2,$3)`, [input, limit, offset]
     );
     return result.rows;
 }
@@ -80,4 +80,10 @@ export async function searchTitles(
     [keywords, limit + 1, offset],
   );
   return result.rows;
+}
+
+// Whether a title exists, so a route can answer 404 for an unknown id (api-design.md).
+export async function titleExists(tconst: string): Promise<boolean> {
+  const result = await pool.query('SELECT 1 FROM title WHERE title_id = $1', [tconst]);
+  return (result.rowCount ?? 0) > 0;
 }
