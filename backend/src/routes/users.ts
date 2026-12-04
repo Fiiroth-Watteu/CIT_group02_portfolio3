@@ -2,20 +2,9 @@ import { Router } from 'express';
 
 import { generateSalt, hashPassword } from '../auth/crypto.js';
 import { createUser, findUserForLogin, deleteUser} from '../data/user.js';
+import { toUser } from '../mappers/users.js';
 
 export const usersRouter = Router();
-
-// The user representation from docs/api-design.md. Never contains the password or hash (2-A.4).
-function toUser(id: number, username: string, email: string) {
-  const url = `/api/users/${id}`;
-  return {
-    url, username, email,
-    title_bookmarks: `${url}/title-bookmarks`,
-    person_bookmarks: `${url}/person-bookmarks`,
-    ratings: `${url}/ratings`,
-    searches: `${url}/searches`,
-  };
-}
 
 // DELETE /api/users/{id}   204 | 401 | 403 | 404   delete own user (guarded in app.ts)
 usersRouter.delete('/:id', async (req, res) => {
