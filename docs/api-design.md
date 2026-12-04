@@ -54,7 +54,7 @@ GET    /api/persons/{nconst}/co-players                                   200 | 
 GET    /api/persons/{nconst}/words                                        200 | 404         person words (1-D.10)
 ```
 - Find person: 400 if `name` is missing.
-- Person words: a person whose titles have no indexed words gives 200 + `[]`.
+- Person words: a person whose titles have no indexed words gives 200 with an empty items array.
 
 ### Words (read-only IMDb data)
 ```
