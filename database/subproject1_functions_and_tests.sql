@@ -46,6 +46,21 @@ LANGUAGE plpgsql AS $$
   END;
 $$;
 
+-- get user info. a general function to retrieve public user information from a given ID number
+CREATE OR REPLACE FUNCTION Get_user (id_input INT)
+RETURNS TABLE (
+  user_id INT,
+  username VARCHAR,
+  email VARCHAR
+)
+LANGUAGE plpgsql AS $$
+  BEGIN
+    RETURN QUERY
+    SELECT user_id, username, email FROM users WHERE user_id = id_input;
+  END;
+$$;
+
+
 -- Delete a user. The password is required to make sure the owner requests it.
 CREATE OR REPLACE FUNCTION Delete_user (name_input VARCHAR(100), pass_input TEXT)
 RETURNS VARCHAR

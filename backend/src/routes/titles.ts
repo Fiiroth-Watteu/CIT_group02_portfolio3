@@ -14,7 +14,7 @@ const MODES: SearchMode[] = ['weighted', 'best', 'exact'];
 titlesRouter.get('/', async (req, res) => {
   const search = String(req.query.q ?? '');
   if (search.length === 0) {
-    return res.status(400).json({ error: 'Query parameter q is required' });
+    return res.status(400).json({ error: 'Query parameter is required' });
   }
   const params = readPageParams(req.query);
   const rows = await simpleSearch(search, params.limit, params.offset);

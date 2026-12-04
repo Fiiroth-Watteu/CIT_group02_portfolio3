@@ -1,7 +1,7 @@
 import { Router } from 'express';
 
 import { generateSalt, hashPassword } from '../auth/crypto.js';
-import { createUser, findUserForLogin, deleteUser} from '../data/user.js';
+import { createUser, findUserForLogin, deleteUser, getUser, UserRow} from '../data/user.js';
 import { toUser } from '../mappers/users.js';
 
 export const usersRouter = Router();
@@ -14,6 +14,17 @@ usersRouter.delete('/:id', async (req, res) => {
     return;
   }
   res.status(204).end();
+});
+
+// GET /api/users/{id} ...  get rofile  200 | 404
+usersRouter.get('/:id', async (req, res) => {
+  const id = await getUser(Number(req.params));
+  if (!id) {
+    res.status(404).json({ error: 'User not found' });
+    return;
+  }
+  const profile = toUser(id.user_id, id.username, id.email);
+  res.status(200).location(profile.url).json(profile);
 });
 
 // POST /api/users   201 | 400 | 409   create user (open route)
