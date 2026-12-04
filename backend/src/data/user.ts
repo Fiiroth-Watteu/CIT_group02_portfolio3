@@ -13,6 +13,19 @@ export async function createUser(
   return result.rows[0].message;
 }
 
+export interface UserRow {
+  user_id: number;
+  username: string;
+  email: string;
+}
+
+export async function getUser(user_id: number): Promise<UserRow | undefined> {
+  const result = await pool.query<UserRow>(
+    'SELECT * FROM Get_user($1)', [user_id]
+  );
+  return result.rows[0];
+}
+
 export interface LoginRow {
   user_id: number;
   password_hash: string;

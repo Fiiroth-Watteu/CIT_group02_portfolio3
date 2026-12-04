@@ -1,7 +1,7 @@
 import { Router } from 'express';
 
 import { generateSalt, hashPassword } from '../auth/crypto.js';
-import { createUser, findUserForLogin, deleteUser} from '../data/user.js';
+import { createUser, findUserForLogin, getUser, deleteUser} from '../data/user.js';
 
 export const usersRouter = Router();
 
@@ -16,6 +16,14 @@ function toUser(id: number, username: string, email: string) {
     searches: `${url}/searches`,
   };
 }
+
+//WIP did i have to create a whole new function to get basic user information and make the above "toUser" function work
+// GET /api/users/{id} ...  get rofile
+usersRouter.get('/:id', async (req, res) => {
+  const id = getUser(Number(req.params));
+  if ()
+  const profile = toUser(id)
+});
 
 // POST /api/users   201 | 400 | 409   create user (open route)
 usersRouter.post('/', async (req, res) => {
