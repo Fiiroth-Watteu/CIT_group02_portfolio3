@@ -13,6 +13,7 @@ export interface ResultPerson {
 
 // Search persons using the existing Subproject 1 database function.
 // Fetch one extra row so makePage can determine whether a next page exists.
+
 export async function personNameSearch(
   input: string,
   limit: number,
@@ -24,10 +25,10 @@ export async function personNameSearch(
        found.primary_name,
        found.birth_year,
        found.death_year,
-       p.name_rating::float8 AS name_rating
-     FROM find_person_by_name($1, $2, $3) AS found
-     JOIN person p ON p.person_id = found.person_id
-     ORDER BY found.primary_name ASC, BTRIM(found.person_id) ASC`,
+       NULL::float8 AS name_rating
+     FROM find_person_by_name($1) AS found
+     ORDER BY found.primary_name ASC, BTRIM(found.person_id) ASC
+     LIMIT $2 OFFSET $3`,
     [input, limit + 1, offset]
   );
 
@@ -54,7 +55,7 @@ export async function getPersonById(
        p.primary_name,
        p.birth_year,
        p.death_year,
-       p.name_rating::float8 AS name_rating
+       NULL::float8 AS name_rating
      FROM person p
      WHERE BTRIM(p.person_id) = $1`,
     [nconst]
