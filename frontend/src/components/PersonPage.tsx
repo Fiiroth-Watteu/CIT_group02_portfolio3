@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react';
+import ImagesFor from './ImagesFor';
 
 // Person information returned by GET /api/persons/:nconst
 interface Person {
@@ -83,6 +84,13 @@ function PersonPage({ nconst }: PersonPageProps) {
           <p>
             <strong>Name rating:</strong> {person.name_rating ?? 'N/A'}
           </p>
+
+          <hr />
+
+          <h5 className="mb-3">Profile Pictures</h5>
+
+          {/* Fetch and display this person's pictures from TMDB. */}
+          <ImagesFor imdbId={nconst} />
 
           <hr />
 
