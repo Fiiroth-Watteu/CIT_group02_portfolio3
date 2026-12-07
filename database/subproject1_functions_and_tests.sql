@@ -310,7 +310,7 @@ LANGUAGE plpgsql AS $$
     IF status_output = 'start' THEN
       DELETE FROM rating_history
       WHERE user_input = rating_history.user_id AND title_input = rating_history.title_id;
-      status_output := 'rating for ' || title_input || ' has been deleted'
+      status_output := 'rating for ' || title_input || ' has been deleted';
     END IF;
     RETURN status_output;
   END;
