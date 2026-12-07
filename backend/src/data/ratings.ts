@@ -2,13 +2,13 @@ import { pool } from '../db.js';
 
 export interface givenRating {
     user: number;
-    title: string;
+    title_id: string;
     score: number;
 }
 
 export async function getRatingHistory(user: number, limit: number, offset: number): Promise<givenRating[]> {
     const result = await pool.query<givenRating>(
-        `SELECT * FROM Get_rating_history($1, $2, $3)`, [user, limit, offset]
+        `SELECT * FROM Get_rating_history($1, $2, $3)`, [user, limit + 1, offset]
     );
     return result.rows;
 }
