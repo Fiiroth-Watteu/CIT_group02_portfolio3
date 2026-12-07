@@ -10,14 +10,14 @@ import { pool } from '../db.js';
 export async function simpleSearch(input: string, limit: number, offset: number): Promise<TitleSearchRow[]>{
     //wip
     const result = await pool.query<TitleSearchRow>(
-        `SELECT String_search($1,$2,$3)`, [input, limit, offset]
+        `SELECT String_search($1,$2,$3)`, [input, limit + 1, offset]
     );
     return result.rows;
 }
 
 export async function structuredSearch(titleIn: string, plotIn: string, charIn: string, actorIn: string, limit: number, offset: number): Promise<TitleSearchRow[]>{
     const result = await pool.query<TitleSearchRow>(
-        `SELECT * FROM Structured_string_search($1, $2, $3, $4,,$5,$6)`, [titleIn, plotIn, charIn, actorIn, limit, offset]
+        `SELECT * FROM Structured_string_search($1, $2, $3, $4,,$5,$6)`, [titleIn, plotIn, charIn, actorIn, limit + 1, offset]
     );
     return result.rows;
 }
