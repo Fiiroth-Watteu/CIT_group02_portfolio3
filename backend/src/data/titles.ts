@@ -6,18 +6,25 @@ import { pool } from '../db.js';
     primary_title: string;
 }*/
 
+//function to get movie title from the movie's ID. needed for ratings mapper as it only has the ID
+export async function getTitle(input: string): Promise<string> {
+  const result = await pool.query<{message :string}>(
+    `SELECT Primary_title FROM title WHERE Title_id = $1 AS message`, [input]
+  );
+  return result.rows[0].message;
+}
+
 //functions to call the SQL functions in the db
 export async function simpleSearch(input: string, limit: number, offset: number): Promise<TitleSearchRow[]>{
-    //wip
     const result = await pool.query<TitleSearchRow>(
-        `SELECT String_search($1,$2,$3)`, [input, limit, offset]
+        `SELECT String_search($1,$2,$3)`, [input, limit + 1, offset]
     );
     return result.rows;
 }
 
 export async function structuredSearch(titleIn: string, plotIn: string, charIn: string, actorIn: string, limit: number, offset: number): Promise<TitleSearchRow[]>{
     const result = await pool.query<TitleSearchRow>(
-        `SELECT * FROM Structured_string_search($1, $2, $3, $4,,$5,$6)`, [titleIn, plotIn, charIn, actorIn, limit, offset]
+        `SELECT * FROM Structured_string_search($1, $2, $3, $4,,$5,$6)`, [titleIn, plotIn, charIn, actorIn, limit + 1, offset]
     );
     return result.rows;
 }
