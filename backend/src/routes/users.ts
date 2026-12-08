@@ -8,6 +8,9 @@ import { toRatingItem } from '../mappers/ratings.js';
 import { getTitleBookmarks, getPersonBookmarks } from '../data/bookmarks.js';
 import { readPageParams, makePage } from '../paging.js';
 import { pool } from '../db.js';
+import { getSearchHistory } from '../data/searches.js';
+import { toSearchedItem } from '../mappers/searches.js';
+
 export const usersRouter = Router();
 
 // DELETE /api/users/{id}   204 | 401 | 403 | 404   delete own user (guarded in app.ts)
@@ -31,7 +34,7 @@ usersRouter.get('/:id', async (req, res) => {
   res.status(200).location(profile.url).json(profile);
 });
 
-//GET /api/users/{id}/ratings 200 | 404 gets a last of ratings for a user
+//GET /api/users/{id}/ratings 200 | 404 gets a list of ratings for a user
 usersRouter.get('/:id/ratings', async (req, res) => {
   const id = await getUser(Number(req.params));
   if (!id) {
@@ -41,6 +44,20 @@ usersRouter.get('/:id/ratings', async (req, res) => {
   const params = readPageParams(req.query);
   const ratings = await getRatingHistory(Number(req.params),params.limit ,params.offset);
   res.json(makePage(ratings.map(toRatingItem), params, req.originalUrl))
+});
+
+// PUT 
+
+// GET /api/users/{id}/searches 200 | 404 gets a list of searches done
+usersRouter.get('/:id/searches', async (req, res) => {
+  const id = await getUser(Number(req.params));
+  if (!id) {
+    res.status(404).json({ error: 'User not found' });
+    return;
+  }
+  const params = readPageParams(req.query);
+  const searches = await getSearchHistory(Number(req.params),params.limit ,params.offset);
+  res.json(makePage(searches.map(toSearchedItem), params, req.originalUrl))
 });
 
 // POST /api/users   201 | 400 | 409   create user (open route)
