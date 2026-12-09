@@ -1,15 +1,15 @@
 import { Router } from 'express';
-
 import { generateSalt, hashPassword } from '../auth/crypto.js';
 import { createUser, findUserForLogin, deleteUser, getUser, UserRow} from '../data/user.js';
 import { toUser } from '../mappers/users.js';
-import { getRatingHistory } from '../data/ratings.js';
+import { getRatingHistory, giveRating} from '../data/ratings.js';
 import { toRatingItem } from '../mappers/ratings.js';
 import { getTitleBookmarks, getPersonBookmarks } from '../data/bookmarks.js';
 import { readPageParams, makePage } from '../paging.js';
 import { pool } from '../db.js';
 import { getSearchHistory } from '../data/searches.js';
 import { toSearchedItem } from '../mappers/searches.js';
+import { titleExists } from '../data/titles.js';
 
 export const usersRouter = Router();
 
@@ -46,7 +46,26 @@ usersRouter.get('/:id/ratings', async (req, res) => {
   res.json(makePage(ratings.map(toRatingItem), params, req.originalUrl))
 });
 
-// PUT 
+// PUT /api/users/{id}/ratings/{tconst}   200 | 400 | 401 | 403 | 404   give or change a rating (1-D.3)
+usersRouter.put('/:id/ratings/:tconst', async (req, res) => {
+  const score = req.body?.rating_score;
+  if (!Number.isInteger(score) || score < 1 || score > 10) {
+    return res.status(400).json({ error: 'rating_score must be a whole number from 1 to 10' });
+  }
+  const { id, tconst } = req.params;
+  if (!(await titleExists(tconst))) {
+    return res.status(404).json({ error: 'Title not found' });
+  }
+  const message = await giveRating(Number(id), tconst, score);
+  if (message === 'user not found') {
+    return res.status(404).json({ error: 'User not found' });
+  }
+  res.json({
+    url: `/api/users/${id}/ratings/${tconst}`,
+    title: `/api/titles/${tconst}`,
+    rating_score: score,
+  });
+});
 
 // GET /api/users/{id}/searches 200 | 404 gets a list of searches done
 usersRouter.get('/:id/searches', async (req, res) => {
