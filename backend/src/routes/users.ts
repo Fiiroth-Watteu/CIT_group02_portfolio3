@@ -3,7 +3,7 @@ import { Router } from 'express';
 import { generateSalt, hashPassword } from '../auth/crypto.js';
 import { createUser, findUserForLogin, deleteUser, getUser, UserRow} from '../data/user.js';
 import { toUser } from '../mappers/users.js';
-import { getRatingHistory } from '../data/ratings.js';
+import { getRatingHistory, giveRating } from '../data/ratings.js';
 import { toRatingItem } from '../mappers/ratings.js';
 import { getTitleBookmarks, getPersonBookmarks } from '../data/bookmarks.js';
 import { readPageParams, makePage } from '../paging.js';
@@ -46,7 +46,16 @@ usersRouter.get('/:id/ratings', async (req, res) => {
   res.json(makePage(ratings.map(toRatingItem), params, req.originalUrl))
 });
 
-// PUT 
+//wip
+// PUT  /api/users/{id}/ratings
+usersRouter.put('/:id/ratings', async (req, res) => {
+  const id = await getUser(Number(req.params));
+  if (!id) {
+    res.status(404).json({ error: 'User not found' });
+    return;
+  }
+  const message = await giveRating
+});
 
 // GET /api/users/{id}/searches 200 | 404 gets a list of searches done
 usersRouter.get('/:id/searches', async (req, res) => {
