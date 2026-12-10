@@ -1,5 +1,4 @@
 ﻿
-
 import { pool } from '../db.js';
 
 // Basic person information used in search results and person details.
@@ -13,7 +12,6 @@ export interface ResultPerson {
 
 // Search persons using the existing Subproject 1 database function.
 // Fetch one extra row so makePage can determine whether a next page exists.
-
 export async function personNameSearch(
   input: string,
   limit: number,
@@ -27,6 +25,8 @@ export async function personNameSearch(
        found.death_year,
        NULL::float8 AS name_rating
      FROM find_person_by_name($1) AS found
+     LEFT JOIN person p
+       ON BTRIM(p.person_id) = BTRIM(found.person_id)
      ORDER BY found.primary_name ASC, BTRIM(found.person_id) ASC
      LIMIT $2 OFFSET $3`,
     [input, limit + 1, offset]
