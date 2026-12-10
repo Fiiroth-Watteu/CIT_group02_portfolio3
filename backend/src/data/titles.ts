@@ -1,3 +1,4 @@
+
 //first import the pool to be able to connect to the databse
 import { pool } from '../db.js';
 
@@ -5,6 +6,14 @@ import { pool } from '../db.js';
     title_id: string;
     primary_title: string;
 }*/
+
+//function to get movie title from the movie's ID. needed for ratings mapper as it only has the ID
+export async function getTitle(input: string): Promise<string> {
+  const result = await pool.query<{message :string}>(
+    `SELECT Primary_title AS message FROM title WHERE Title_id = $1`, [input]
+  );
+  return result.rows[0]?.message ?? '';
+}
 
 //functions to call the SQL functions in the db
 

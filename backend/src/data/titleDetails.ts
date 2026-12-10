@@ -1,6 +1,4 @@
-
 import { pool } from '../db.js';
-
 export interface TitleDetails {
   title_id: string;
   type: string | null;
