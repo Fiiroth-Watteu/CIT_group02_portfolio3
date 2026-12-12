@@ -1,3 +1,4 @@
+
 //first import the pool to be able to connect to the databse
 import { pool } from '../db.js';
 
@@ -9,25 +10,56 @@ import { pool } from '../db.js';
 //function to get movie title from the movie's ID. needed for ratings mapper as it only has the ID
 export async function getTitle(input: string): Promise<string> {
   const result = await pool.query<{message :string}>(
-    `SELECT Primary_title FROM title WHERE Title_id = $1 AS message`, [input]
+    `SELECT Primary_title AS message FROM title WHERE Title_id = $1`, [input]
   );
-  return result.rows[0].message;
+  return result.rows[0]?.message ?? '';
 }
 
 //functions to call the SQL functions in the db
-export async function simpleSearch(input: string, limit: number, offset: number): Promise<TitleSearchRow[]>{
-    const result = await pool.query<TitleSearchRow>(
-        `SELECT String_search($1,$2,$3)`, [input, limit + 1, offset]
-    );
-    return result.rows;
+
+export async function simpleSearch(
+  input: string,
+  limit: number,
+  offset: number,
+  userId: number | null = null
+): Promise<TitleSearchRow[]> {
+  const result = await pool.query<TitleSearchRow>(
+    `SELECT
+       BTRIM(s.title_id) AS title_id,
+       s.primary_title,
+       t.start_year,
+       NULL::float8 AS rank
+     FROM String_search($1, $2, $3, $4) s
+     JOIN title t ON t.title_id = s.title_id`,
+    [input, userId, limit, offset]
+  );
+
+  return result.rows;
 }
 
-export async function structuredSearch(titleIn: string, plotIn: string, charIn: string, actorIn: string, limit: number, offset: number): Promise<TitleSearchRow[]>{
-    const result = await pool.query<TitleSearchRow>(
-        `SELECT * FROM Structured_string_search($1, $2, $3, $4,,$5,$6)`, [titleIn, plotIn, charIn, actorIn, limit + 1, offset]
-    );
-    return result.rows;
+export async function structuredSearch(
+  titleIn: string,
+  plotIn: string,
+  charIn: string,
+  actorIn: string,
+  limit: number,
+  offset: number,
+  userId: number | null = null
+): Promise<TitleSearchRow[]> {
+  const result = await pool.query<TitleSearchRow>(
+    `SELECT
+       BTRIM(s.title_id) AS title_id,
+       s.primary_title,
+       t.start_year,
+       NULL::float8 AS rank
+     FROM Structured_string_search($1, $2, $3, $4, $5, $6, $7) s
+     JOIN title t ON t.title_id = s.title_id`,
+    [titleIn, plotIn, charIn, actorIn, userId, limit, offset]
+  );
+
+  return result.rows;
 }
+
 
 export interface SimilarMovie {
   title_id: string;

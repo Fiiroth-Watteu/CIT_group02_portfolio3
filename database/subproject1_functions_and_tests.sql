@@ -259,8 +259,11 @@ LANGUAGE plpgsql AS $$
     RETURN QUERY
     SELECT title.title_id, title.primary_title FROM "public".title WHERE title.primary_title ILIKE '%' || S_input || '%' LIMIT limit_input OFFSET offset_input;
     
+    -- Save search history only when a user is logged in.
+IF user_searching IS NOT NULL THEN
     INSERT INTO search_history (user_id, search_input)
     VALUES (user_searching, 'simple search: ' || S_input);
+END IF;
   END;
 $$;
 
@@ -310,7 +313,7 @@ LANGUAGE plpgsql AS $$
     IF status_output = 'start' THEN
       DELETE FROM rating_history
       WHERE user_input = rating_history.user_id AND title_input = rating_history.title_id;
-      status_output := 'rating for ' || title_input || ' has been deleted'
+      status_output := 'rating for ' || title_input || ' has been deleted';
     END IF;
     RETURN status_output;
   END;
@@ -351,8 +354,11 @@ LANGUAGE plpgsql AS $$
     LIMIT limit_input OFFSET offset_input;
     
     structured_search_notation := CONCAT('structured search title:', title_input1, ' plot:', plot_input2, ' characters:', characters_input3, ' person:', person_input4);
+    -- Save search history only when a user is logged in.
+IF user_searching IS NOT NULL THEN
     INSERT INTO search_history (user_id, search_input)
     VALUES (user_searching, structured_search_notation);
+END IF;
   END;
 $$;
 
