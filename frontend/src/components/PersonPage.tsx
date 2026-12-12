@@ -1,18 +1,12 @@
 
 import { useEffect, useState } from 'react';
 import ImagesFor from './ImagesFor';
-
-// Person information returned by GET /api/persons/:nconst
-interface Person {
-  url: string;
-  primary_name: string;
-  birth_year: number | null;
-  death_year: number | null;
-  name_rating: number | null;
-  co_players: string;
-  words: string;
-}
-
+import type { Person } from '../models/person';
+import { getPersonById } from '../services/persons';
+import {
+  formatPersonYear,
+  formatNameRating,
+} from '../utils/personHelpers';
 interface PersonPageProps {
   nconst: string;
 }
@@ -22,38 +16,28 @@ function PersonPage({ nconst }: PersonPageProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    // Load the selected person's information from our backend API.
-    async function fetchPerson() {
-      try {
-        setLoading(true);
-        setError('');
+useEffect(() => {
+  // Load the selected person's information from our backend API.
+  async function fetchPerson() {
+    try {
+      setLoading(true);
+      setError('');
 
-        const response = await fetch(
-          `http://localhost:3000/api/persons/${encodeURIComponent(nconst)}`
-        );
+      // The service handles the API request and error response.
+      const data = await getPersonById(nconst);
 
-        if (!response.ok) {
-          throw new Error(
-            response.status === 404
-              ? 'Person not found.'
-              : 'Could not load person information.'
-          );
-        }
-
-        const data: Person = await response.json();
-        setPerson(data);
-      } catch (err) {
-        setError(
-          err instanceof Error ? err.message : 'Something went wrong.'
-        );
-      } finally {
-        setLoading(false);
-      }
+      setPerson(data);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Something went wrong.'
+      );
+    } finally {
+      setLoading(false);
     }
+  }
 
-    fetchPerson();
-  }, [nconst]);
+  fetchPerson();
+}, [nconst]);
 
   if (loading) {
     return <p className="text-center mt-5">Loading person information...</p>;
@@ -74,15 +58,18 @@ function PersonPage({ nconst }: PersonPageProps) {
           <h1 className="card-title mb-4">{person.primary_name}</h1>
 
           <p>
-            <strong>Birth year:</strong> {person.birth_year ?? 'Unknown'}
+            <strong>Birth year:</strong>{' '}
+            {formatPersonYear(person.birth_year)}
           </p>
 
           <p>
-            <strong>Death year:</strong> {person.death_year ?? 'Unknown'}
+            <strong>Death year:</strong>{' '}
+            {formatPersonYear(person.death_year)}
           </p>
 
           <p>
-            <strong>Name rating:</strong> {person.name_rating ?? 'N/A'}
+            <strong>Name rating:</strong>{' '}
+            {formatNameRating(person.name_rating)}
           </p>
 
           <hr />

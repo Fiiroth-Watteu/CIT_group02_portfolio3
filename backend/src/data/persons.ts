@@ -23,7 +23,7 @@ export async function personNameSearch(
        found.primary_name,
        found.birth_year,
        found.death_year,
-       NULL::float8 AS name_rating
+       p.name_rating::float8 AS name_rating
      FROM find_person_by_name($1) AS found
      LEFT JOIN person p
        ON BTRIM(p.person_id) = BTRIM(found.person_id)
@@ -55,7 +55,7 @@ export async function getPersonById(
        p.primary_name,
        p.birth_year,
        p.death_year,
-       NULL::float8 AS name_rating
+       p.name_rating::float8 AS name_rating
      FROM person p
      WHERE BTRIM(p.person_id) = $1`,
     [nconst]
