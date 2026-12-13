@@ -4,6 +4,7 @@ import { useState } from "react"
 function RegisterPage() {
     const [register, setRegister] = useState({
         username: "",
+        email: "",
         password: "",
         confirm_password: ""
     });
@@ -18,6 +19,7 @@ function RegisterPage() {
     return (
         <form onSubmit={handleSubmit}>
             <input type="text" name="username" /> <br/>
+            <input type="text" name="email" /> <br/>
             <input type="text" name="password" /> <br/>
             <input type="text" name="confirm_password"/> <br/>
             <button>Submit</button>
