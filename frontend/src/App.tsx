@@ -1,11 +1,16 @@
 import { BrowserRouter, Routes, Route, useParams } from 'react-router';
 import Layout from './components/Layout.tsx';
 import PersonPage from './components/PersonPage';
+import TitleDetailsPage from './components/TitleDetailsPage';
 
 // PersonPage takes nconst as a prop; this reads it from the URL
 function PersonRoute() {
   const { nconst } = useParams();
   return <PersonPage nconst={nconst!} />;
+}
+function TitleRoute() {
+  const { tconst } = useParams();
+  return <TitleDetailsPage tconst={tconst!} />;
 }
 
 function App() {
@@ -15,7 +20,7 @@ function App() {
     <Route path="/" element={<Layout />}>
       <Route index element={<h1>Main page</h1>} />
       <Route path="search" element={<h1>Search results</h1>} />
-      <Route path="titles/:tconst" element={<h1>Title page</h1>} />
+      <Route path="titles/:tconst" element={<TitleRoute />} /> 
       <Route path="persons/:nconst" element={<PersonRoute />} />
       <Route path="login" element={<h1>Log in</h1>} />
       <Route path="register" element={<h1>Register</h1>} />

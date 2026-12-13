@@ -1,9 +1,13 @@
-import { Outlet, NavLink } from 'react-router';
+import { Outlet, NavLink, useLocation } from 'react-router';
 import { Navbar, Nav, Container, Form } from 'react-bootstrap';
 
 function Layout() {
+  const { pathname } = useLocation()
+  const isTitlePage = pathname.startsWith('/titles/')
+
   return (
     <>
+    {!isTitlePage && (
       <Navbar bg="dark" data-bs-theme="dark" expand="md">
         <Container>
           <Navbar.Brand as={NavLink} to="/">Movies</Navbar.Brand>
@@ -15,9 +19,14 @@ function Layout() {
           </Nav>
         </Container>
       </Navbar>
-      <Container className="py-4">
+    )}
+      {isTitlePage ? (
         <Outlet />
-      </Container>
+      ) : (
+        <Container className="py-4">
+          <Outlet />
+        </Container>
+)}
     </>
   );
 }
