@@ -8,11 +8,16 @@ function RegisterPage() {
         password: "",
         confirm_password: ""
     });
+    const [mismatch, setMismatch] = useState(false)
 
     function handleSubmit(e) {
         const key = e.target.name;
         const value = e.target.value;
         setRegister(a => ({...a, [key]: value}));
+        if(register.password !== register.password) {
+            setMismatch(true);
+            return
+        };
         e.PreventDefault();
     }
 
@@ -23,6 +28,7 @@ function RegisterPage() {
             <input type="text" name="password" /> <br/>
             <input type="text" name="confirm_password"/> <br/>
             <button>Submit</button>
+            <p hidden = {mismatch} >"password" and "confirm password" must match</p>
         </form>
     );
 }
