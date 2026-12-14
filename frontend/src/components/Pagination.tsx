@@ -12,8 +12,20 @@ function Pagination({
   loading,
   onPageChange,
 }: PaginationProps) {
+
+  const currentPage = prev
+    ? (() => {
+        const url = new URL(prev, 'http://localhost')
+        const limit = Number(url.searchParams.get('limit')) || 20
+        const offset = Number(url.searchParams.get('offset')) || 0
+
+        return Math.floor(offset / limit) + 2
+      })()
+    : 1
+
   return (
     <nav className="pagination" aria-label="Pagination">
+
       <button
         type="button"
         disabled={!prev || loading}
@@ -21,8 +33,32 @@ function Pagination({
           if (prev) onPageChange(prev)
         }}
       >
-        Previous
+        Prev
       </button>
+
+      {prev && (
+        <button
+          type="button"
+          disabled={loading}
+          onClick={() => onPageChange(prev)}
+        >
+          {currentPage - 1}
+        </button>
+      )}
+
+      <button type="button" disabled aria-current="page">
+        {currentPage}
+      </button>
+
+      {next && (
+        <button
+          type="button"
+          disabled={loading}
+          onClick={() => onPageChange(next)}
+        >
+          {currentPage + 1}
+        </button>
+      )}
 
       <button
         type="button"
@@ -33,6 +69,7 @@ function Pagination({
       >
         Next
       </button>
+
     </nav>
   )
 }
