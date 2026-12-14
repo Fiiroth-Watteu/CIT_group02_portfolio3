@@ -14,7 +14,8 @@ function RegisterPage() {
         const key = e.target.name;
         const value = e.target.value;
         setRegister(a => ({...a, [key]: value}));
-        if(register.password !== register.password) {
+        //check if the entered passwords do not match. can probably make an on change version later that disables the button
+        if(register.password !== register.confirm_password) {
             setMismatch(true);
             return
         };
