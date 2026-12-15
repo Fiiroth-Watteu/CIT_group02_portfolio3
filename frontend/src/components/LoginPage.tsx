@@ -1,5 +1,6 @@
 //is WIP
 import { useState } from "react"
+import { Link } from 'react-router-dom'
 
 function LoginPage() {
     const [login, setLogin] = useState({
@@ -88,7 +89,7 @@ function LoginPage() {
                 name="password" />
                 <button>Submit</button>
             </form><br/>
-            <p>don't have a user?</p> <link to="/register">register here</link>
+            <p>don't have a user?</p> <Link to="/register">register here</Link>
         </main>
     );
 }

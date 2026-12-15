@@ -1,37 +1,40 @@
-
+import { Link } from 'react-router-dom'
+import { useState } from "react"
 
 function userpage() {
+    const [showLogin, setShowLogin] = useState(false)
+    const [isLoggedIn, setIsLoggedIn] = useState(false)
 
     return (
         <main>
             {/* Navbar */}
             <nav className="navbar bg-dark" data-bs-theme="dark">
-            <div className="container">
-                <h2 className="navbar-logo text-white">Movies</h2>
+                <div className="container">
+                    <h2 className="navbar-logo text-white">Movies</h2>
 
-                <input
-                type="search"
-                className="form-control mx-3"
-                placeholder="Search titles and persons"
-                aria-label="Search movies"
-                />
+                    <input
+                    type="search"
+                    className="form-control mx-3"
+                    placeholder="Search titles and persons"
+                    aria-label="Search movies"
+                    />
 
-                <div className="navbar-account">
-                {isLoggedIn ? (
-                    <button type="button" className="btn btn-link text-white">
-                    Profile
-                    </button>
-                ) : (
-                    <button
-                    type="button"
-                    className="btn btn-link text-white"
-                    onClick={() => setShowLogin(true)}
-                    >
-                    Log in
-                    </button>
-                )}
+                    <div className="navbar-account">
+                    {isLoggedIn ? (
+                        <button type="button" className="btn btn-link text-white">
+                        Profile
+                        </button>
+                    ) : (
+                        <button
+                        type="button"
+                        className="btn btn-link text-white"
+                        onClick={() => setShowLogin(true)}
+                        >
+                        Log in
+                        </button>
+                    )}
+                    </div>
                 </div>
-            </div>
             </nav>
 
             {showLogin && (
@@ -69,7 +72,18 @@ function userpage() {
             </div>
             )}
 
-            
+            <section>
+                {isLoggedIn && <div>
+                    <ul>
+                        <li>username: {/*user name here*/}</li>
+                        <li>email: {/*email here*/}</li>
+                    </ul> <br/> <br/>
+                    <Link to={"/user/" + /*something to get id here*/ + "/bookmarks"}>Bookmarks</Link> <br/>
+                    <Link to={"/user/" + /*something to get id here*/ + "/searches"}>searches</Link>
+                </div>}
+                    
+            </section>
+
         </main>
     )
 }
