@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, useParams } from 'react-router';
 import Layout from './components/Layout.tsx';
 import PersonPage from './components/PersonPage';
 import TitleDetailsPage from './components/TitleDetailsPage';
+import SearchPage from './components/SearchPage.tsx';
 
 // PersonPage takes nconst as a prop; this reads it from the URL
 function PersonRoute() {
@@ -19,7 +20,7 @@ function App() {
   <Routes>
     <Route path="/" element={<Layout />}>
       <Route index element={<h1>Main page</h1>} />
-      <Route path="search" element={<h1>Search results</h1>} />
+      <Route path="search" element={<SearchPage />} />
       <Route path="titles/:tconst" element={<TitleRoute />} /> 
       <Route path="persons/:nconst" element={<PersonRoute />} />
       <Route path="login" element={<h1>Log in</h1>} />
