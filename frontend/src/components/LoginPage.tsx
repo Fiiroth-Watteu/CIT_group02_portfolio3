@@ -81,14 +81,14 @@ function LoginPage() {
             </div>
             )}
 
-
             <form onSubmit={handleSubmit}>
                 <input value={login.username}
                 name="username" />
                 <input value={login.password}
                 name="password" />
                 <button>Submit</button>
-            </form>
+            </form><br/>
+            <p>don't have a user?</p> <link to="/register">register here</link>
         </main>
     );
 }
