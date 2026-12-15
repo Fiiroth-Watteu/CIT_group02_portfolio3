@@ -4,6 +4,12 @@ export interface TitleSummary {
   primary_title: string;
   start_year: number | null;
 }
+
+// One item in GET /api/titles?q=... (rank only in weighted/best mode)
+export interface TitleSearchResult extends TitleSummary {
+  rank?: number;
+}
+
 // Represents the complete title information returned by
 // GET /api/titles/:tconst.
 export interface Title extends TitleSummary {
@@ -20,3 +26,5 @@ export interface Title extends TitleSummary {
   similar: string;
   actors: string;
 }
+
+export type SearchMode = 'weighted' | 'best' | 'exact' | 'simple';
