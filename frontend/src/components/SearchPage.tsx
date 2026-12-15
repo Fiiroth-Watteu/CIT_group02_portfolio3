@@ -6,11 +6,14 @@ import type { SearchMode } from '../models/title';
 // Search modes offered to the user. Plain-language labels, because users don't know
 // our database functions. weighted = 1-D.14, best = 1-D.12, exact = 1-D.11
 const MODES: { value: SearchMode; label: string }[] = [
-    { value: 'weighted', label: 'Best ranked' },
-    { value: 'best', label: 'Most matching words' },
-    { value: 'exact', label: 'All words' },
-  ];
+  { value: 'weighted', label: 'Best ranked' },
+  { value: 'best', label: 'Most matching words' },
+  { value: 'exact', label: 'All words' },
+];
 
+// Search results page for /search?q=...&mode=...&offset=...
+// All search state lives in the URL, so a search can be bookmarked, shared
+// and reached with the browser's back button.
 function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const q = searchParams.get('q') ?? '';
@@ -22,23 +25,24 @@ function SearchPage() {
     ? (rawMode as SearchMode)   // safe: checked on the line above
     : 'weighted';
 
+  // Called by TitleSearchResults when the user changes page; keeps q and mode in the URL.
   function changeOffset(newOffset: number) {
     setSearchParams({ q, mode, offset: String(newOffset) });
   }
 
-    // A new mode gives a different result list, so start again on page 1 (no offset).
-    function changeMode(newMode: SearchMode) {
-        setSearchParams({ q, mode: newMode });
-      }
+  // A new mode gives a different result list, so start again on page 1 (no offset).
+  function changeMode(newMode: SearchMode) {
+    setSearchParams({ q, mode: newMode });
+  }
 
   if (!q) return <p>Type something in the search bar to search.</p>;
 
   return (
-     <>
+    <>
       <h1>Results for "{q}"</h1>
 
-     {/* Mode switch: radio buttons styled as a button group */}
-     <ButtonGroup className="mb-3">
+      {/* Mode switch: radio buttons styled as a button group */}
+      <ButtonGroup className="mb-3">
         {MODES.map(m => (
           <ToggleButton
             key={m.value}
@@ -52,14 +56,16 @@ function SearchPage() {
             {m.label}
           </ToggleButton>
         ))}
-     </ButtonGroup>
+      </ButtonGroup>
 
+      {/* Titles and persons are shown together on one page (design decision, 3-A.3) */}
       <h2>Titles</h2>
       <TitleSearchResults q={q} mode={mode} offset={offset} onOffsetChange={changeOffset} />
       <h2>Persons</h2>
+      {/* Placeholder until Sadeka's PersonSearchResults is ready */}
       <p>(Sadeka PersonSearchResults)</p>
     </>
   );
- }
+}
 
 export default SearchPage;
