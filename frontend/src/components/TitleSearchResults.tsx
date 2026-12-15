@@ -2,16 +2,17 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ListGroup, Spinner, Alert } from 'react-bootstrap';
 import { searchTitles } from '../services/titles';
-import type { TitleSearchResult } from '../models/title';
+import type { TitleSearchResult, SearchMode } from '../models/title';
 import Pagination from './Pagination';
 
 interface Props {
     q: string;
     offset: number;
+    mode: SearchMode;
     onOffsetChange: (offset: number) => void;
   }
 
-function TitleSearchResults({ q, offset, onOffsetChange }: Props) {
+function TitleSearchResults({ q, mode, offset, onOffsetChange }: Props) {
   const [items, setItems] = useState<TitleSearchResult[]>([]);
   const [prev, setPrev] = useState<string | null>(null);
   const [next, setNext] = useState<string | null>(null);
@@ -21,7 +22,7 @@ function TitleSearchResults({ q, offset, onOffsetChange }: Props) {
   useEffect(() => {
     setLoading(true);
     setError('');
-    searchTitles(q, 'weighted', 20, offset)
+    searchTitles(q, mode, 20, offset)
       .then(page => {
         setItems(page.items);
         setPrev(page.prev);
@@ -29,7 +30,7 @@ function TitleSearchResults({ q, offset, onOffsetChange }: Props) {
       })
       .catch(() => setError('Could not load titles.'))
       .finally(() => setLoading(false));
-  }, [q, offset]); 
+  }, [q, mode, offset]); 
 
   function handlePageChange(backendUrl: string) {
     const newOffset = new URL(backendUrl, window.location.origin).searchParams.get('offset');
