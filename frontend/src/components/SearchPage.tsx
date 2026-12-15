@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router';
+import TitleSearchResults from './TitleSearchResults';
 
 function SearchPage() {
   const [searchParams] = useSearchParams();
@@ -10,7 +11,7 @@ function SearchPage() {
     <>
       <h1>Results for "{q}"</h1>
       <h2>Titles</h2>
-      <p>(title results)</p>
+      <TitleSearchResults q={q} />
       <h2>Persons</h2>
       <p>(Sadeka PersonSearchResults)</p>
     </>
