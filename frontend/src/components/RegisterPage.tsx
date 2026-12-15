@@ -1,5 +1,6 @@
 //is WIP
 import { useState } from "react"
+import { Link } from 'react-router-dom'
 
 function RegisterPage() {
     const [register, setRegister] = useState({
@@ -96,6 +97,7 @@ function RegisterPage() {
                 <button>Submit</button>
                 <p hidden = {mismatch} >"password" and "confirm password" must match</p>
             </form>
+            <p>don't have a user?</p> <Link to="/login">register here</Link>
         </main>
     );
 }

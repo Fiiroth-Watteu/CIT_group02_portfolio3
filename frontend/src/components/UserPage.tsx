@@ -1,7 +1,8 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useState } from "react"
 
 function userpage() {
+    const navigate = useNavigate()
     const [showLogin, setShowLogin] = useState(false)
     const [isLoggedIn, setIsLoggedIn] = useState(false)
 
@@ -73,14 +74,18 @@ function userpage() {
             )}
 
             <section>
-                {isLoggedIn && <div>
+                {isLoggedIn ? (<div>
                     <ul>
                         <li>username: {/*user name here*/}</li>
                         <li>email: {/*email here*/}</li>
                     </ul> <br/> <br/>
                     <Link to={"/user/" + /*something to get id here*/ + "/bookmarks"}>Bookmarks</Link> <br/>
                     <Link to={"/user/" + /*something to get id here*/ + "/searches"}>searches</Link>
-                </div>}
+                </div>):(
+                    <div>
+                        <p>please log in to view profile</p> <button onClick={() => navigate("/login")}></button>
+                    </div>
+                )}
                     
             </section>
 
