@@ -6,7 +6,7 @@ function Layout() {
     <>
       <Navbar bg="dark" data-bs-theme="dark" expand="md">
         <Container>
-          <Navbar.Brand as={NavLink} to="/">Movies</Navbar.Brand>
+          <Navbar.Brand as={NavLink} to="/">Home</Navbar.Brand>
           <Form className="flex-grow-1 mx-3">
             <Form.Control type="search" placeholder="Search titles and persons" />
           </Form>
