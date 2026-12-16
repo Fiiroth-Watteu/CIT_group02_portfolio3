@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from "react"
+import { useAuth } from '../context/AuthContext';
 
 function Userinfocard({user_data} /*needs a second argument for id number*/) {
     return (
@@ -22,7 +23,7 @@ function userpage() {
     const [showLogin, setShowLogin] = useState(false);
     const [isLoggedIn, setIsLoggedIn] = useState(false);
 
-    //something needed to check for what user token there is, instead of the hardcoded user id
+    //something needed to check for what user there is, instead of the hardcoded user id
     useEffect(() => {
         fetch('http://localhost:3000/api/users/' + id)
             .then(res => res.json())
@@ -31,73 +32,9 @@ function userpage() {
 
     return (
         <main>
-           {/* {/* Navbar }
-            <nav className="navbar bg-dark" data-bs-theme="dark">
-                <div className="container">
-                    <h2 className="navbar-logo text-white">Movies</h2>
-
-                    <input
-                    type="search"
-                    className="form-control mx-3"
-                    placeholder="Search titles and persons"
-                    aria-label="Search movies"
-                    />
-
-                    <div className="navbar-account">
-                    {isLoggedIn ? (
-                        <button type="button" className="btn btn-link text-white">
-                        Profile
-                        </button>
-                    ) : (
-                        <button
-                        type="button"
-                        className="btn btn-link text-white"
-                        onClick={() => setShowLogin(true)}
-                        >
-                        Log in
-                        </button>
-                    )}
-                    </div>
-                </div>
-            </nav>
-
-            {showLogin && (
-            <div className="login-modal">
-                <div className="login-form">
-                <h2>Log in</h2>
-
-                <input
-                    type="text"
-                    placeholder="Username"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                />
-
-                <input
-                    type="password"
-                    placeholder="Password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                />
-
-                {loginError && <p className="login-error">{loginError}</p>}
-
-                <button type="button" onClick={handleLogin}>
-                    Log in
-                </button>
-
-                <button
-                    type="button"
-                    onClick={() => setShowLogin(false)}
-                >
-                    Cancel
-                </button>
-                </div>
-            </div>
-            )}
-            */}
+           
             <section>
-                {isLoggedIn ? (
+                {id ? (
                     
                     <div>
                         <Userinfocard user_data={user}></Userinfocard>
