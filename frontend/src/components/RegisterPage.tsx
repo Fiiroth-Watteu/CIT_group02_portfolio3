@@ -1,13 +1,12 @@
 //is WIP
-import { useState } from "react"
+import { useState, type ChangeEvent } from "react"
 import { Link } from 'react-router-dom'
 
 function RegisterPage() {
     const [register, setRegister] = useState({
         username: "",
         email: "",
-        password: "",
-        confirm_password: ""
+        password: ""
     });
     const [passwordMatch, setPasswordMatch] = useState({
         password: "",
@@ -15,21 +14,27 @@ function RegisterPage() {
     });
     const [mismatch, setMismatch] = useState(false)
 
-    function handleSubmit(e) {
+    function handleSubmit(e: FormE) {
         const key = e.target.name;
         const value = e.target.value;
         setRegister(a => ({...a, [key]: value}));
         //something here to send to register page and recive token then navigate to main page or profile
+        fetch('/api/users', {
+            method: "POST",
+            body: JSON.stringify({register})
+        })
         e.PreventDefault();
     }
 
-    function handleChange(e) {
+    function handleChange(e: ChangeEvent) {
         const key = e.target.name;
         const value = e.target.value;
         setPasswordMatch(a => ({...a, [key]: value}));
-        if(register.password !== register.confirm_password) {
+        if(passwordMatch.password !== passwordMatch.confirm_password) {
             setMismatch(true);
             return
+        } else {
+            setMismatch(false);
         };
     }
 
