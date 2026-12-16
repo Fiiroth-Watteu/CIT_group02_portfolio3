@@ -3,6 +3,7 @@ import Layout from './components/Layout.tsx';
 import PersonPage from './components/PersonPage';
 import TitleDetailsPage from './components/TitleDetailsPage';
 import SearchPage from './components/SearchPage.tsx';
+import { AuthProvider } from './context/AuthContext';
 
 // PersonPage takes nconst as a prop; this reads it from the URL
 function PersonRoute() {
@@ -16,6 +17,8 @@ function TitleRoute() {
 
 function App() {
   return (
+  // Login state must be available on every page, so the provider wraps the whole app.
+  <AuthProvider>
   <BrowserRouter>
   <Routes>
     <Route path="/" element={<Layout />}>
@@ -30,6 +33,7 @@ function App() {
     </Route>
   </Routes>
 </BrowserRouter>
+</AuthProvider>
 );
 }
 
