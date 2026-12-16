@@ -18,6 +18,7 @@ function userpage() {
     const navigate = useNavigate();
     const id = 0;
     const [user, setUser] = useState([]);
+    
     const [showLogin, setShowLogin] = useState(false);
     const [isLoggedIn, setIsLoggedIn] = useState(false);
 
