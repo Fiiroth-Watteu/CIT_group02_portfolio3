@@ -3,21 +3,19 @@ import { Outlet, NavLink, useLocation, useNavigate } from 'react-router';
 import { Navbar, Nav, Container, Form } from 'react-bootstrap';
 import { useAuth } from '../context/AuthContext';
 
+// Shared layout for every page: the navbar on top and the current page below it (3-E.1, 3-E.2).
 function Layout() {
-  //const { pathname } = useLocation()
-  //const isTitlePage = pathname.startsWith('/titles/')
-  
   // The full location is passed to the login page so it can send the user back afterwards.
   const location = useLocation();
-  const isTitlePage = location.pathname.startsWith('/titles/');
-
-  const [query, setQuery] = useState('');
   const navigate = useNavigate();
 
+  // Text in the navbar search field (controlled input).
+  const [query, setQuery] = useState('');
 
-    // Login state shared by the whole app (AuthContext).
-    const { user, logout } = useAuth();
+  // Login state shared by the whole app (AuthContext).
+  const { user, logout } = useAuth();
 
+  // Go to the search page; the search text is kept in the URL so the search can be bookmarked.
   function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();                 // stop the browser's full page reload
     const q = query.trim();
@@ -33,16 +31,16 @@ function Layout() {
 
   return (
     <>
-    {!isTitlePage && (
+      {/* The same navbar on every page (3-E.2, consistency) */}
       <Navbar bg="dark" data-bs-theme="dark" expand="md">
         <Container>
           <Navbar.Brand as={NavLink} to="/">Home</Navbar.Brand>
           <Form className="flex-grow-1 mx-3" onSubmit={handleSubmit}>
-            <Form.Control 
-            type="search" 
-            placeholder="Search titles and persons" 
-            value={query}
-            onChange={e => setQuery(e.target.value)}
+            <Form.Control
+              type="search"
+              placeholder="Search titles and persons"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
             />
           </Form>
           {/* Shows who is logged in, or the links to log in and register */}
@@ -61,14 +59,11 @@ function Layout() {
           </Nav>
         </Container>
       </Navbar>
-    )}
-      {isTitlePage ? (
+
+      {/* The current page (chosen by the router) is rendered here */}
+      <Container className="py-4">
         <Outlet />
-      ) : (
-        <Container className="py-4">
-          <Outlet />
-        </Container>
-)}
+      </Container>
     </>
   );
 }
