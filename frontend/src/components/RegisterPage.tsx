@@ -9,18 +9,28 @@ function RegisterPage() {
         password: "",
         confirm_password: ""
     });
+    const [passwordMatch, setPasswordMatch] = useState({
+        password: "",
+        confirm_password: ""
+    });
     const [mismatch, setMismatch] = useState(false)
 
     function handleSubmit(e) {
         const key = e.target.name;
         const value = e.target.value;
         setRegister(a => ({...a, [key]: value}));
-        //check if the entered passwords do not match. can probably make an on change version later that disables the button
+        //something here to send to register page and recive token then navigate to main page or profile
+        e.PreventDefault();
+    }
+
+    function handleChange(e) {
+        const key = e.target.name;
+        const value = e.target.value;
+        setPasswordMatch(a => ({...a, [key]: value}));
         if(register.password !== register.confirm_password) {
             setMismatch(true);
             return
         };
-        e.PreventDefault();
     }
 
     return (
@@ -92,12 +102,12 @@ function RegisterPage() {
             <form onSubmit={handleSubmit}>
                 <input type="text" name="username" /> <br/>
                 <input type="text" name="email" /> <br/>
-                <input type="text" name="password" /> <br/>
-                <input type="text" name="confirm_password"/> <br/>
+                <input type="text" name="password" onChange={handleChange}/> <br/>
+                <input type="text" name="confirm_password" onChange={handleChange}/> <br/>
                 <button>Submit</button>
-                <p hidden = {mismatch} >"password" and "confirm password" must match</p>
+                <p hidden = {mismatch} color="red" >"password" and "confirm password" must match</p>
             </form>
-            <p>don't have a user?</p> <Link to="/login">register here</Link>
+            <p>don't have a user?</p> <Link to="/login">login here</Link>
         </main>
     );
 }

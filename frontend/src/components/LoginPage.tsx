@@ -7,11 +7,13 @@ function LoginPage() {
         username: "",
         password: ""
     });
+    const [failed, setFailed] = useState(false);
 
     function handleSubmit(e) {
         const key = e.target.name;
         const value = e.target.value;
         setLogin(a => ({...a, [key]: value}));
+        //something here to send the inputs to the authenticator, and if valid, navigate to home page. if not valid, show a message saying user or password was incorrect
         e.PreventDefault();
     }
 
@@ -81,7 +83,7 @@ function LoginPage() {
                 </div>
             </div>
             )} */}
-
+            {failed && <p color="red">incorrect username or password</p>}
             <form onSubmit={handleSubmit}>
                 <input value={login.username}
                 name="username" />
