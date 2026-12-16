@@ -1,14 +1,19 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 function userpage() {
-    const navigate = useNavigate()
-    const [showLogin, setShowLogin] = useState(false)
-    const [isLoggedIn, setIsLoggedIn] = useState(false)
+    const navigate = useNavigate();
+    const [user, setUser] = useState([]);
+    const [showLogin, setShowLogin] = useState(false);
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+    useEffect(() => {
+        fetch()
+    })
 
     return (
         <main>
-            {/* Navbar */}
+           {/* {/* Navbar }
             <nav className="navbar bg-dark" data-bs-theme="dark">
                 <div className="container">
                     <h2 className="navbar-logo text-white">Movies</h2>
@@ -72,7 +77,7 @@ function userpage() {
                 </div>
             </div>
             )}
-
+            */}
             <section>
                 {isLoggedIn ? (<div>
                     <ul>
