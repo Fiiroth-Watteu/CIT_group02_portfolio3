@@ -45,11 +45,6 @@ function Layout() {
             onChange={e => setQuery(e.target.value)}
             />
           </Form>
-          {/* OLD */}
-          {/* <Nav>
-            <Nav.Link as={NavLink} to="/login">Log in</Nav.Link>
-          </Nav> */}
-          {/* NEW */}
           {/* Shows who is logged in, or the links to log in and register */}
           <Nav>
             {user ? (
