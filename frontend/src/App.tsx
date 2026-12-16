@@ -4,6 +4,8 @@ import PersonPage from './components/PersonPage';
 import TitleDetailsPage from './components/TitleDetailsPage';
 import SearchPage from './components/SearchPage.tsx';
 import { AuthProvider } from './context/AuthContext';
+import RegisterPage from './components/RegisterPage.tsx';
+import LoginPage from './components/LoginPage.tsx';
 
 // PersonPage takes nconst as a prop; this reads it from the URL
 function PersonRoute() {
@@ -26,8 +28,8 @@ function App() {
       <Route path="search" element={<SearchPage />} />
       <Route path="titles/:tconst" element={<TitleRoute />} /> 
       <Route path="persons/:nconst" element={<PersonRoute />} />
-      <Route path="login" element={<h1>Log in</h1>} />
-      <Route path="register" element={<h1>Register</h1>} />
+      <Route path="login" element={<LoginPage/>} />
+      <Route path="register" element={<RegisterPage/>} />
       <Route path="profile" element={<h1>Profile</h1>} />
       <Route path="*" element={<h1>Page not found</h1>} />
     </Route>
