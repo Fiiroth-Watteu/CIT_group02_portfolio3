@@ -399,10 +399,13 @@ BEGIN
         p.primary_name,
         p.birth_year,
         p.death_year
-    FROM person p
+        FROM person p
     WHERE p.primary_name ILIKE '%' || search_text || '%'
-    ORDER BY p.primary_name
-    LIMIT limit_input 
+    ORDER BY
+        p.name_rating DESC NULLS LAST,
+        p.primary_name ASC,
+        p.person_id ASC
+    LIMIT limit_input
     OFFSET offset_input;
 END;
 $$;

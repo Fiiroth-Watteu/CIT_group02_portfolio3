@@ -17,20 +17,23 @@ export async function personNameSearch(
   limit: number,
   offset: number
 ): Promise<ResultPerson[]> {
-  const result = await pool.query<ResultPerson>(
+const result = await pool.query<ResultPerson>(
     `SELECT
        BTRIM(found.person_id) AS person_id,
        found.primary_name,
        found.birth_year,
        found.death_year,
        p.name_rating::float8 AS name_rating
-     FROM find_person_by_name($1) AS found
+     FROM find_person_by_name($1, $2, $3) AS found
      LEFT JOIN person p
        ON BTRIM(p.person_id) = BTRIM(found.person_id)
-     ORDER BY found.primary_name ASC, BTRIM(found.person_id) ASC
-     LIMIT $2 OFFSET $3`,
+     ORDER BY
+       p.name_rating DESC NULLS LAST,
+       found.primary_name ASC,
+       BTRIM(found.person_id) ASC`,
     [input, limit + 1, offset]
   );
+
 
   return result.rows;
 }
