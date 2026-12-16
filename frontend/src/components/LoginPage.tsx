@@ -17,7 +17,7 @@ function LoginPage() {
 
     return (
         <main >
-            {/* Navbar */}
+            {/* Navbar */} {/*
             <nav className="navbar bg-dark" data-bs-theme="dark">
             <div className="container">
                 <h2 className="navbar-logo text-white">Movies</h2>
@@ -80,7 +80,7 @@ function LoginPage() {
                 </button>
                 </div>
             </div>
-            )}
+            )} */}
 
             <form onSubmit={handleSubmit}>
                 <input value={login.username}

@@ -25,7 +25,7 @@ function RegisterPage() {
 
     return (
         <main>
-            {/* Navbar */}
+            {/* Navbar */} {/* need to fully understand this navbar first. it may even need tweaking
             <nav className="navbar bg-dark" data-bs-theme="dark">
             <div className="container">
                 <h2 className="navbar-logo text-white">Movies</h2>
@@ -88,7 +88,7 @@ function RegisterPage() {
                 </button>
                 </div>
             </div>
-            )}
+            )} */}
             <form onSubmit={handleSubmit}>
                 <input type="text" name="username" /> <br/>
                 <input type="text" name="email" /> <br/>
