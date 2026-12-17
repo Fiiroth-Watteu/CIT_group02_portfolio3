@@ -31,7 +31,7 @@ interface SearchItem {
 
 type TabType = 'bookmarks' | 'persons' | 'searches';
 
-function UserInfoCard({user_data, id}: {user_data: UserProfile; id: number} /*needs a second argument for id number*/) {
+function UserInfoCard({user_data, id}: {user_data: UserProfile; id: number}) {
     const [activeTab, setActiveTab] = useState<TabType>("bookmarks");
     const [bookmarks, setBookmarks] = useState<BookmarkItem[]>([]);
     const [persons, setPersons] = useState<PersonBookmarkItem[]>([]);
