@@ -49,8 +49,6 @@ function RegisterPage() {
         const key = e.target.name;
         const value = e.target.value;
         setPasswordMatch(a => ({...a, [key]: value}));
-        /*const password = formData.get("password") as string;
-        const confirm_password = formData.get("confirm_password") as string;*/
         if(PasswordMatch.password !== PasswordMatch.confirm_password) {
             setMismatch(true);
             return
@@ -62,14 +60,16 @@ function RegisterPage() {
     return (
         <main>
             <form action={handleSubmit}>
+                <>username:</> <br/>
                 <input type="text" name="username" /> <br/>
+                <>email: </> <br/>
                 <input type="text" name="email" /> <br/>
                 <input type="password" name="password" onChange={handleChange}/> <br/>
                 <input type="password" name="confirm_password" onChange={handleChange}/> <br/>
                 <button>Submit</button>
             </form>
             <p hidden = {mismatch} color="red" >"password" and "confirm password" must match</p>
-            <p hidden = {wasError.bool} color="red" >Error registering user: {wasError.error_message}</p>
+            <p hidden = {!wasError.bool} color="red" >Error registering user: {wasError.error_message}</p>
             <p>don't have a user?</p> <Link to="/login">login here</Link>
         </main>
     );
