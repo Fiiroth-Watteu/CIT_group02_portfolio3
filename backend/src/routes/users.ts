@@ -43,7 +43,7 @@ usersRouter.get('/:id/ratings', async (req, res) => {
   }
   const params = readPageParams(req.query);
   const ratings = await getRatingHistory(Number(req.params.id),params.limit ,params.offset);
-  res.json(makePage(ratings.map(toRatingItem), params, req.originalUrl))
+  res.json(makePage(await Promise.all (ratings.map(toRatingItem)), params, req.originalUrl))
 });
 
 // PUT /api/users/{id}/ratings/{tconst}   200 | 400 | 401 | 403 | 404   give or change a rating (1-D.3)
