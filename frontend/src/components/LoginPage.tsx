@@ -1,10 +1,12 @@
 //is WIP
 import { useState } from "react"
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router'
 import { useAuth } from "../context/AuthContext";
 
 function LoginPage() {
+    const {login} = useAuth();
     const [failed, setFailed] = useState(false);
+    const [error, setError] = useState("");
     const navigate = useNavigate();
 
     async function handleSubmit(formData: FormData) {
@@ -12,9 +14,12 @@ function LoginPage() {
         const password = formData.get("password") as string;
         //something to pass the info to the login function. if successful, give token and go back to previous page. if not, return an error
         try {
-           //login()
+            await login(username, password);
         
             navigate(-1); 
+        } catch (e) {
+            setError(e instanceof Error ? e.message : 'Could not log in.');
+            setFailed(true);
         }
         
 
@@ -22,7 +27,7 @@ function LoginPage() {
 
     return (
         <main >
-            {failed && <p color="red">incorrect username or password</p>}
+            {failed && <p color="red">{error}</p>}
             <form action={handleSubmit}>
                 <input name="username" />
                 <input type="password" name="password" />
