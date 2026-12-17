@@ -76,7 +76,7 @@ function RegisterPage() {
                 <input type="password" name="confirm_password" onChange={handleChange}/> <br/>
                 <button>Submit</button>
             </form>
-            <p hidden = {mismatch} color="red" >"password" and "confirm password" must match</p>
+            <p hidden = {!mismatch} color="red" >"password" and "confirm password" must match</p>
             <p hidden = {!wasError.bool} color="red" >Error registering user: {wasError.error_message}</p>
             <p>don't have a user? <Link to="/login">login here</Link></p> 
         </main>
