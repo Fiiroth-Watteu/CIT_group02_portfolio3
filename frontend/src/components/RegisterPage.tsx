@@ -1,0 +1,85 @@
+import { useState, type ChangeEvent } from "react";
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+
+function RegisterPage() {
+    const navigate = useNavigate();
+    const { login } = useAuth();
+    const [PasswordMatch, setPasswordMatch] = useState({
+        password: "",
+        confirm_password: ""
+    });
+    const [mismatch, setMismatch] = useState(false);
+    const [wasError, setWasError] = useState({
+        bool: false,
+        error_message: ""
+    });
+
+    async function handleSubmit(formData: FormData) {
+        const username = formData.get("username") as string;
+        const email = formData.get("email") as string;
+        const password = formData.get("password") as string;
+        //something here to send to register page and recive token then navigate to main page or profile
+        try {
+            const response = await fetch("/api/users", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json", // Required so Express parses req.body
+                },
+                body: JSON.stringify({ username, email, password }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Registration failed");
+            }
+
+            await login(username, password);
+
+            navigate("/")
+        } catch (error) {
+            const boolKey = "bool";
+            const boolvalue = true;
+            setWasError(a => ({...a, [boolKey]: boolvalue}));
+            const errorKey = "error_message";
+            const errorvalue = String(error);
+            setWasError(a => ({...a, [errorKey]: errorvalue}));
+        }
+        
+        
+    }
+
+    function handleChange(e: ChangeEvent<HTMLInputElement>) {
+        const key = e.target.name;
+        const value = e.target.value;
+        setPasswordMatch(a => ({...a, [key]: value}));
+        if(PasswordMatch.password !== PasswordMatch.confirm_password) {
+            setMismatch(true);
+            return
+        } else {
+            setMismatch(false);
+        };
+    }
+
+    return (
+        <main>
+            <form action={handleSubmit}>
+                <>username:</> <br/>
+                <input type="text" name="username" /> <br/>
+                <>email: </> <br/>
+                <input type="text" name="email" /> <br/>
+                <>password:</> <br/>
+                <input type="password" name="password" onChange={handleChange}/> <br/>
+                <>confirm password:</> <br/>
+                <input type="password" name="confirm_password" onChange={handleChange}/> <br/>
+                <button>Submit</button>
+            </form>
+            <p hidden = {!mismatch} color="red" >"password" and "confirm password" must match</p>
+            <p hidden = {!wasError.bool} color="red" >Error registering user: {wasError.error_message}</p>
+            <p>don't have a user? <Link to="/login">login here</Link></p> 
+        </main>
+    );
+}
+
+export default RegisterPage;
