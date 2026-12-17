@@ -2,6 +2,7 @@ import { useSearchParams } from 'react-router';
 import { ButtonGroup, ToggleButton } from 'react-bootstrap';
 import TitleSearchResults from './TitleSearchResults';
 import type { SearchMode } from '../models/title';
+import PersonSearchResults from './PersonSearchResults';
 
 // Search modes offered to the user. Plain-language labels, because users don't know
 // our database functions. weighted = 1-D.14, best = 1-D.12, exact = 1-D.11
@@ -61,9 +62,8 @@ function SearchPage() {
       {/* Titles and persons are shown together on one page (design decision, 3-A.3) */}
       <h2>Titles</h2>
       <TitleSearchResults q={q} mode={mode} offset={offset} onOffsetChange={changeOffset} />
-      <h2>Persons</h2>
-      {/* Placeholder until Sadeka's PersonSearchResults is ready */}
-      <p>(Sadeka PersonSearchResults)</p>
+      {/* Person results come from Sadeka's component; it has its own heading and "Show more" */}
+      <PersonSearchResults q={q} />
     </>
   );
 }
