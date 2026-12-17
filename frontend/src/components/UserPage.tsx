@@ -2,50 +2,174 @@ import { Link, useNavigate } from 'react-router'
 import { useEffect, useState } from "react"
 import { useAuth } from '../context/AuthContext';
 
-function Userinfocard({user_data} /*needs a second argument for id number*/) {
+interface UserProfile {
+  username: string;
+  email: string;
+}
+
+interface BookmarkItem {
+  url: string;
+  title: {
+    url: string;
+    primary_title: string;
+  };
+}
+
+interface PersonBookmarkItem {
+  url: string;
+  person: {
+    url: string;
+    primary_name: string;
+  };
+}
+
+interface SearchItem {
+    id: string;
+    query: string;
+    time: string;
+}
+
+type TabType = 'bookmarks' | 'persons' | 'searches';
+
+function UserInfoCard({user_data, id}: {user_data: UserProfile; id: number}) {
+    const [activeTab, setActiveTab] = useState<TabType>("bookmarks");
+    const [bookmarks, setBookmarks] = useState<BookmarkItem[]>([]);
+    const [persons, setPersons] = useState<PersonBookmarkItem[]>([]);
+    const [searches, setSearches] = useState<SearchItem[]>([]);
+    const [loading, setLoading] = useState(false);
+    
+    async function SelectTab(tab: "bookmarks" | "persons" | "searches") {
+        setActiveTab(tab);
+        setLoading(true);
+
+        const fetchURL: Record<TabType, string> = {
+            bookmarks: `http://localhost:3000/api/users/${id}/title-bookmarks`,
+            persons: `http://localhost:3000/api/users/${id}/person-bookmarks`,
+            searches: `http://localhost:3000/api/users/${id}/searches`,
+        };
+
+        try {
+            const res = await fetch(fetchURL[tab]);
+            const data = await res.json();
+            const list = data.items ?? [];
+
+            if (tab === 'bookmarks') {
+                setBookmarks(list);
+            } else if (tab === 'persons') {
+                setPersons(list);
+            } else {
+                setSearches(list);
+            }
+        } catch (error) {
+            console.error(`Failed to fetch ${tab}:`, error);
+        } finally {
+            setLoading(false);
+        }
+    }
+    
     return (
         <div>
+            <ul>
+                <li>username: {user_data.username}</li>
+                <li>email: {user_data.email}</li>
+            </ul> <br/> <br/>
+            <div>
+                <button onClick={() => SelectTab("bookmarks")}>Bookmarks</button>
+                <button onClick={() => SelectTab("persons")}>Bookmarks</button>
+                <button onClick={() => SelectTab("searches")}>Searches</button>
+            </div>
+
+            {loading && <p>Loading {activeTab}...</p>}
+
+            {!loading && activeTab === 'bookmarks' && (
+                <div>
+                <h3>Bookmarked Titles</h3>
+                {bookmarks.length === 0 ? (
+                    <p>No bookmarks found.</p>
+                ) : (
                     <ul>
-                        <li>username: {user_data.username}</li>
-                        <li>email: {user_data.email}</li>
-                    </ul> <br/> <br/>
-                    <Link to={"/user/" + /*something to get id here*/ + "/bookmarks"}>Bookmarks</Link> <br/>
-                    <Link to={"/user/" + /*something to get id here*/ + "/searches"}>searches</Link>
+                    {bookmarks.map((item) => (
+                        <li key={item.url}><Link to={item.title.url}>{item.title.primary_title}</Link></li>
+                    ))}
+                    </ul>
+                )}
                 </div>
+            )}
+
+            {!loading && activeTab === 'persons' && (
+                <div>
+                <h3>Bookmarked Persons</h3>
+                {persons.length === 0 ? (
+                    <p>No bookmarked persons found.</p>
+                ) : (
+                    <ul>
+                    {persons.map((item) => (
+                        <li key={item.url}><Link to={item.person.url}></Link>{item.person.primary_name}</li>
+                    ))}
+                    </ul>
+                )}
+                </div>
+            )}
+
+            {!loading && activeTab === 'searches' && (
+            <div>
+            <h3>Search History</h3>
+            {searches.length === 0 ? (
+                <p>No searches found.</p>
+            ) : (
+                <ul>
+                {searches.map((item, index) => (
+                    <li key={item.id ?? index}>
+                    {item.query} 
+                    </li>
+                ))}
+                </ul>
+            )}
+            </div>
+        )}
+        </div>
     );
 }
 
-function userpage() {
+function UserPage() {
     const navigate = useNavigate();
-    const id = 0;
-    const [user, setUser] = useState([]);
-    
-    const [showLogin, setShowLogin] = useState(false);
-    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    //hardcoded test value
+    //const id = 0;
+    const { user, token } = useAuth();
+    const id = user?.id;
+    const [profile, setProfile] = useState<UserProfile | null>(null);
 
     //something needed to check for what user there is, instead of the hardcoded user id
     useEffect(() => {
-        fetch('http://localhost:3000/api/users/' + id)
+
+        if(!id) return;
+
+        fetch('http://localhost:3000/api/users/${id}')
             .then(res => res.json())
-            .then(data => setUser(data.results));
-    }, []);
+            .then(data => {setProfile(data.results ?? data);})
+            .catch((err) => console.error('Failed to fetch profile:', err));
+    }, [id, token]);
 
     return (
         <main>
-           
             <section>
                 {id ? (
-                    
-                    <div>
-                        <Userinfocard user_data={user}></Userinfocard>
-                    </div>):(
-                    <div>
-                        <p>please log in to view profile</p> <button onClick={() => navigate("/login")}></button>
-                    </div>
-                )}
-                    
+                    profile ? (
+                        <div>
+                            <UserInfoCard user_data={profile} id={id} />
+                        </div>
+                    ) : (
+                        <p>Loading profile...</p>
+                    )
+                ) : (
+                <div>
+                    <p>Please log in to view profile</p>
+                    <button onClick={() => navigate('/login')}>Log in</button>
+                </div>
+                )}  
             </section>
-
         </main>
     )
 }
+
+export default UserPage;
