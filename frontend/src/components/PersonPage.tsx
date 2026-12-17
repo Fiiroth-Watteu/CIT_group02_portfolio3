@@ -1,54 +1,64 @@
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-
 import ImagesFor from './ImagesFor';
 import Pagination from './Pagination';
-
-import type {
-  Person,
-  PersonCoPlayer,
-  PersonWord,
-} from '../models/person';
-
+import type { Person, PersonCoPlayer, PersonWord } from '../models/person';
 import type { Page } from '../models/page';
-
-import {
-  getPersonById,
-  getPersonCoPlayers,
-  getPersonWords,
-} from '../services/persons';
-
+import { useAuth } from '../context/AuthContext';
 import {
   formatPersonYear,
   formatNameRating,
 } from '../utils/personHelpers';
+import {
+  getPersonById,
+  getPersonCoPlayers,
+  getPersonWords,
+  getPersonBookmarks,
+  addPersonBookmark,
+  removePersonBookmark,
+} from '../services/persons';
 
 interface PersonPageProps {
   nconst: string;
 }
 
-function PersonPage({ nconst }: PersonPageProps) {
-  // Store the selected person's information.
-  const [person, setPerson] = useState<Person | null>(null);
+// Number of items displayed on each page.
+const PAGE_SIZE = 10;
 
-  // Store loading and error information for the person request.
+// Extract the pagination parameters from the backend's page URL.
+function getPageParams(url: string): { limit: number; offset: number } {
+  const parsedUrl = new URL(url, 'http://localhost');
+
+  return {
+    limit: Number(parsedUrl.searchParams.get('limit')) || PAGE_SIZE,
+    offset: Number(parsedUrl.searchParams.get('offset')) || 0,
+  };
+}
+
+function PersonPage({ nconst }: PersonPageProps) {
+  const { user, token } = useAuth();
+
+  const [person, setPerson] = useState<Person | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Store the current page of co-players.
-  const [coPlayersPage, setCoPlayersPage] =
-    useState<Page<PersonCoPlayer> | null>(null);
-
-  const [coPlayersLoading, setCoPlayersLoading] = useState(true);
+  // State for the co-players section.
+  const [coPlayers, setCoPlayers] = useState<PersonCoPlayer[]>([]);
+  const [coPlayersPage, setCoPlayersPage] = useState<Page<PersonCoPlayer> | null>(null);
+  const [coPlayersLoading, setCoPlayersLoading] = useState(false);
   const [coPlayersError, setCoPlayersError] = useState('');
 
-  // Store the current page of person-related words.
-  const [wordsPage, setWordsPage] =
-    useState<Page<PersonWord> | null>(null);
-
-  const [wordsLoading, setWordsLoading] = useState(true);
+  // State for the word frequencies section.
+  const [words, setWords] = useState<PersonWord[]>([]);
+  const [wordsPage, setWordsPage] = useState<Page<PersonWord> | null>(null);
+  const [wordsLoading, setWordsLoading] = useState(false);
   const [wordsError, setWordsError] = useState('');
+
+  // State for the person's bookmark.
+  const [isBookmarked, setIsBookmarked] = useState(false);
+  const [bookmarkLoading, setBookmarkLoading] = useState(false);
+  const [bookmarkError, setBookmarkError] = useState('');
 
   // Load the selected person's information from our backend API.
   useEffect(() => {
@@ -57,6 +67,7 @@ function PersonPage({ nconst }: PersonPageProps) {
         setLoading(true);
         setError('');
 
+        // The service handles the API request and error response.
         const data = await getPersonById(nconst);
 
         setPerson(data);
@@ -72,117 +83,148 @@ function PersonPage({ nconst }: PersonPageProps) {
     fetchPerson();
   }, [nconst]);
 
-  // Load the first page of co-players when the selected person changes.
-  useEffect(() => {
-    async function fetchCoPlayers() {
-      try {
-        setCoPlayersLoading(true);
-        setCoPlayersError('');
-        setCoPlayersPage(null);
-
-        const data = await getPersonCoPlayers(nconst, 5, 0);
-
-        setCoPlayersPage(data);
-      } catch (err) {
-        setCoPlayersError(
-          err instanceof Error
-            ? err.message
-            : 'Could not load co-players.'
-        );
-      } finally {
-        setCoPlayersLoading(false);
-      }
-    }
-
-    fetchCoPlayers();
-  }, [nconst]);
-
-  // Load the first page of words when the selected person changes.
-  useEffect(() => {
-    async function fetchWords() {
-      try {
-        setWordsLoading(true);
-        setWordsError('');
-        setWordsPage(null);
-
-        const data = await getPersonWords(nconst, 5, 0);
-
-        setWordsPage(data);
-      } catch (err) {
-        setWordsError(
-          err instanceof Error
-            ? err.message
-            : 'Could not load person words.'
-        );
-      } finally {
-        setWordsLoading(false);
-      }
-    }
-
-    fetchWords();
-  }, [nconst]);
-
-  // Handle requests for the previous or next co-players page.
-  async function handleCoPlayersPageChange(url: string) {
+  // Load co-players for the selected person.
+  async function fetchCoPlayers(limit = PAGE_SIZE, offset = 0) {
     try {
       setCoPlayersLoading(true);
       setCoPlayersError('');
 
-      const pageUrl = new URL(url, window.location.origin);
-
-      const limit = Number(pageUrl.searchParams.get('limit') ?? '5');
-      const offset = Number(pageUrl.searchParams.get('offset') ?? '0');
-
       const data = await getPersonCoPlayers(nconst, limit, offset);
 
+      setCoPlayers(data.items);
       setCoPlayersPage(data);
     } catch (err) {
       setCoPlayersError(
-        err instanceof Error
-          ? err.message
-          : 'Could not load co-players.'
+        err instanceof Error ? err.message : 'Could not load co-players.'
       );
     } finally {
       setCoPlayersLoading(false);
     }
   }
 
-  // Handle requests for the previous or next person words page.
-  async function handleWordsPageChange(url: string) {
+  // Load word frequencies for the selected person.
+  async function fetchWords(limit = PAGE_SIZE, offset = 0) {
     try {
       setWordsLoading(true);
       setWordsError('');
 
-      const pageUrl = new URL(url, window.location.origin);
-
-      const limit = Number(pageUrl.searchParams.get('limit') ?? '5');
-      const offset = Number(pageUrl.searchParams.get('offset') ?? '0');
-
       const data = await getPersonWords(nconst, limit, offset);
 
+      setWords(data.items);
       setWordsPage(data);
     } catch (err) {
       setWordsError(
-        err instanceof Error
-          ? err.message
-          : 'Could not load person words.'
+        err instanceof Error ? err.message : 'Could not load person words.'
       );
     } finally {
       setWordsLoading(false);
     }
   }
 
-  // Show a loading message while person information is being fetched.
+  // Load the first page of both sections when the selected person changes.
+  useEffect(() => {
+    setCoPlayers([]);
+    setCoPlayersPage(null);
+    setWords([]);
+    setWordsPage(null);
+
+    fetchCoPlayers();
+    fetchWords();
+  }, [nconst]);
+
+  // Check whether the selected person is already bookmarked.
+  useEffect(() => {
+    let cancelled = false;
+
+    async function checkBookmark() {
+      setIsBookmarked(false);
+      setBookmarkError('');
+
+      if (!user || !token) {
+        setBookmarkLoading(false);
+        return;
+      }
+
+      try {
+        setBookmarkLoading(true);
+
+        const bookmarked = await getPersonBookmarks(
+          user.id,
+          nconst,
+          token
+        );
+
+        if (!cancelled) {
+          setIsBookmarked(bookmarked);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setBookmarkError(
+            err instanceof Error
+              ? err.message
+              : 'Could not check bookmark status.'
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setBookmarkLoading(false);
+        }
+      }
+    }
+
+    checkBookmark();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user, token, nconst]);
+
+  // Add or remove the selected person from the user's bookmarks.
+  async function handleBookmarkClick() {
+    if (!user || !token) return;
+
+    try {
+      setBookmarkLoading(true);
+      setBookmarkError('');
+
+      if (isBookmarked) {
+        await removePersonBookmark(user.id, nconst, token);
+        setIsBookmarked(false);
+      } else {
+        await addPersonBookmark(user.id, nconst, token);
+        setIsBookmarked(true);
+      }
+    } catch (err) {
+      setBookmarkError(
+        err instanceof Error
+          ? err.message
+          : 'Could not update person bookmark.'
+      );
+    } finally {
+      setBookmarkLoading(false);
+    }
+  }
+
+  // Handle pagination for co-players.
+  function handleCoPlayersPageChange(url: string) {
+    const { limit, offset } = getPageParams(url);
+    fetchCoPlayers(limit, offset);
+  }
+
+  // Handle pagination for word frequencies.
+  function handleWordsPageChange(url: string) {
+    const { limit, offset } = getPageParams(url);
+    fetchWords(limit, offset);
+  }
+
   if (loading) {
     return <p className="text-center mt-5">Loading person information...</p>;
   }
 
-  // Show an error if the person request fails.
   if (error) {
     return <div className="alert alert-danger m-4">{error}</div>;
   }
 
-  // Handle the case where no person information is available.
   if (!person) {
     return <p className="text-center mt-5">No person information available.</p>;
   }
@@ -191,10 +233,7 @@ function PersonPage({ nconst }: PersonPageProps) {
     <div className="container mt-5">
       <div className="card shadow-sm">
         <div className="card-body p-4">
-
-          <h1 className="card-title mb-4">
-            {person.primary_name}
-          </h1>
+          <h1 className="card-title mb-4">{person.primary_name}</h1>
 
           <p>
             <strong>Birth year:</strong>{' '}
@@ -211,6 +250,29 @@ function PersonPage({ nconst }: PersonPageProps) {
             {formatNameRating(person.name_rating)}
           </p>
 
+          {user && (
+            <div className="mb-3">
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={handleBookmarkClick}
+                disabled={bookmarkLoading}
+              >
+                {bookmarkLoading
+                  ? 'Please wait...'
+                  : isBookmarked
+                    ? 'Remove Bookmark'
+                    : 'Add Bookmark'}
+              </button>
+
+              {bookmarkError && (
+                <div className="alert alert-danger mt-2">
+                  {bookmarkError}
+                </div>
+              )}
+            </div>
+          )}
+
           <hr />
 
           <h5 className="mb-3">Profile Pictures</h5>
@@ -220,109 +282,79 @@ function PersonPage({ nconst }: PersonPageProps) {
 
           <hr />
 
+          {/* Display people who have worked with this person. */}
           <h5 className="mb-3">Co-players</h5>
 
-          {coPlayersLoading && (
-            <p>Loading co-players...</p>
-          )}
+          {coPlayersLoading && <p>Loading co-players...</p>}
 
           {coPlayersError && (
-            <div className="alert alert-danger">
-              {coPlayersError}
-            </div>
+            <div className="alert alert-danger">{coPlayersError}</div>
           )}
 
-          {!coPlayersLoading &&
-            !coPlayersError &&
-            coPlayersPage &&
-            coPlayersPage.items.length === 0 && (
-              <p>No co-players found.</p>
-            )}
+          {!coPlayersLoading && !coPlayersError && coPlayers.length === 0 && (
+            <p>No co-players found.</p>
+          )}
 
-          {coPlayersPage && coPlayersPage.items.length > 0 && (
+          {!coPlayersLoading && coPlayers.length > 0 && (
             <>
-              <ul className="list-group mb-3">
-                {coPlayersPage.items.map((coPlayer) => {
-                  // Extract the IMDb ID from the person's API URL.
-                  const personId = coPlayer.url.split('/').pop();
-
-                  return (
-                    <li
-                      className="list-group-item d-flex justify-content-between align-items-center"
-                      key={coPlayer.url}
-                    >
-                      {personId ? (
-                        <Link to={`/persons/${personId}`}>
-                          {coPlayer.primary_name}
-                        </Link>
-                      ) : (
-                        coPlayer.primary_name
-                      )}
-
-                      <span>
-                        Frequency: {coPlayer.frequency}
-                      </span>
-                    </li>
-                  );
-                })}
+              <ul>
+                {coPlayers.map((coPlayer) => (
+                  <li key={coPlayer.url}>
+                    <Link to={`/persons/${coPlayer.url.split('/').pop()}`}>
+                      {coPlayer.primary_name}
+                    </Link>
+                    {' — worked together '}
+                    {coPlayer.frequency} times
+                  </li>
+                ))}
               </ul>
 
-              <Pagination
-                prev={coPlayersPage.prev}
-                next={coPlayersPage.next}
-                loading={coPlayersLoading}
-                onPageChange={handleCoPlayersPageChange}
-              />
+              {coPlayersPage && (
+                <Pagination
+                  prev={coPlayersPage.prev}
+                  next={coPlayersPage.next}
+                  loading={coPlayersLoading}
+                  onPageChange={handleCoPlayersPageChange}
+                />
+              )}
             </>
           )}
 
           <hr />
 
-          <h5 className="mb-3">Person Words</h5>
+          {/* Display frequently used words from this person's titles. */}
+          <h5 className="mb-3">Word Frequencies</h5>
 
-          {wordsLoading && (
-            <p>Loading person words...</p>
-          )}
+          {wordsLoading && <p>Loading word frequencies...</p>}
 
           {wordsError && (
-            <div className="alert alert-danger">
-              {wordsError}
-            </div>
+            <div className="alert alert-danger">{wordsError}</div>
           )}
 
-          {!wordsLoading &&
-            !wordsError &&
-            wordsPage &&
-            wordsPage.items.length === 0 && (
-              <p>No words found for this person.</p>
-            )}
+          {!wordsLoading && !wordsError && words.length === 0 && (
+            <p>No word frequencies found.</p>
+          )}
 
-          {wordsPage && wordsPage.items.length > 0 && (
+          {!wordsLoading && words.length > 0 && (
             <>
-              <ul className="list-group mb-3">
-                {wordsPage.items.map((item) => (
-                  <li
-                    className="list-group-item d-flex justify-content-between align-items-center"
-                    key={item.word}
-                  >
-                    <span>{item.word}</span>
-
-                    <span>
-                      Frequency: {item.frequency}
-                    </span>
+              <ul>
+                {words.map((item) => (
+                  <li key={item.word}>
+                    {item.word} — {item.frequency}
                   </li>
                 ))}
               </ul>
 
-              <Pagination
-                prev={wordsPage.prev}
-                next={wordsPage.next}
-                loading={wordsLoading}
-                onPageChange={handleWordsPageChange}
-              />
+              {wordsPage && (
+                <Pagination
+                  prev={wordsPage.prev}
+                  next={wordsPage.next}
+                  loading={wordsLoading}
+                  onPageChange={handleWordsPageChange}
+                />
+              )}
             </>
           )}
-
         </div>
       </div>
     </div>
