@@ -2,7 +2,12 @@ import { Link, useNavigate } from 'react-router'
 import { useEffect, useState } from "react"
 import { useAuth } from '../context/AuthContext';
 
-function Userinfocard({user_data} /*needs a second argument for id number*/) {
+interface UserProfile {
+  username: string;
+  email: string;
+}
+
+function Userinfocard({user_data, id}: {user_data: UserProfile} /*needs a second argument for id number*/) {
     return (
         <div>
                     <ul>
@@ -15,19 +20,22 @@ function Userinfocard({user_data} /*needs a second argument for id number*/) {
     );
 }
 
-function userpage() {
+function Userpage() {
     const navigate = useNavigate();
-    const id = 0;
-    const [user, setUser] = useState([]);
-    
-    const [showLogin, setShowLogin] = useState(false);
-    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    //hardcoded test value
+    //const id = 0;
+    const { user, token } = useAuth();
+    const id = user?.id;
+    const [profile, setProfile] = useState<UserProfile || null>(null);
 
     //something needed to check for what user there is, instead of the hardcoded user id
     useEffect(() => {
-        fetch('http://localhost:3000/api/users/' + id)
+
+        if(!id) return;
+
+        fetch('http://localhost:3000/api/users/${id}')
             .then(res => res.json())
-            .then(data => setUser(data.results));
+            .then(data => setProfile(data.results));
     }, []);
 
     return (
@@ -37,7 +45,7 @@ function userpage() {
                 {id ? (
                     
                     <div>
-                        <Userinfocard user_data={user}></Userinfocard>
+                        <Userinfocard user_data={}></Userinfocard>
                     </div>):(
                     <div>
                         <p>please log in to view profile</p> <button onClick={() => navigate("/login")}></button>
