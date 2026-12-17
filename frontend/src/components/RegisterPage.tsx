@@ -1,6 +1,6 @@
 //is WIP
 import { useState, type ChangeEvent } from "react"
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 function RegisterPage() {
     const [PasswordMatch, setPasswordMatch] = useState({
@@ -64,8 +64,8 @@ function RegisterPage() {
             <form action={handleSubmit}>
                 <input type="text" name="username" /> <br/>
                 <input type="text" name="email" /> <br/>
-                <input type="text" name="password" onChange={handleChange}/> <br/>
-                <input type="text" name="confirm_password" onChange={handleChange}/> <br/>
+                <input type="password" name="password" onChange={handleChange}/> <br/>
+                <input type="password" name="confirm_password" onChange={handleChange}/> <br/>
                 <button>Submit</button>
             </form>
             <p hidden = {mismatch} color="red" >"password" and "confirm password" must match</p>
