@@ -3,7 +3,7 @@ import { pool } from '../db.js';
 export interface givenRating {
     user: number;
     title_id: string;
-    score: number;
+    rating_score: number;
     rated_at: number;
 }
 
