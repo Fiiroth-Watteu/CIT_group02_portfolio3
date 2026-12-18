@@ -37,20 +37,25 @@ function UserInfoCard({user_data, id}: {user_data: UserProfile; id: number}) {
     const [persons, setPersons] = useState<PersonBookmarkItem[]>([]);
     const [searches, setSearches] = useState<SearchItem[]>([]);
     const [loading, setLoading] = useState(false);
-    const { logout } = useAuth();
+    const { logout, token } = useAuth();
+    const navigate = useNavigate();
     
     async function SelectTab(tab: "bookmarks" | "persons" | "searches") {
         setActiveTab(tab);
         setLoading(true);
 
         const fetchURL: Record<TabType, string> = {
-            bookmarks: `http://localhost:3000/api/users/${id}/title-bookmarks`,
-            persons: `http://localhost:3000/api/users/${id}/person-bookmarks`,
-            searches: `http://localhost:3000/api/users/${id}/searches`,
+            bookmarks: `/api/users/${id}/title-bookmarks`,
+            persons: `/api/users/${id}/person-bookmarks`,
+            searches: `/api/users/${id}/searches`,
         };
 
         try {
-            const res = await fetch(fetchURL[tab]);
+            const res = await fetch(fetchURL[tab], {
+                headers: {
+                    "Authorization": `Bearer ${token}`, // <-- Send token here
+                },
+            });
             const data = await res.json();
             const list = data.items ?? [];
 
@@ -67,6 +72,12 @@ function UserInfoCard({user_data, id}: {user_data: UserProfile; id: number}) {
             setLoading(false);
         }
     }
+
+    function LogoutAndHome() {
+        logout();
+        navigate("/")
+    }
+
     /*
     async function DeleteUser() {
 
@@ -111,7 +122,7 @@ function UserInfoCard({user_data, id}: {user_data: UserProfile; id: number}) {
                 ) : (
                     <ul>
                     {persons.map((item) => (
-                        <li key={item.url}><Link to={item.person.url}></Link>{item.person.primary_name}</li>
+                        <li key={item.url}><Link to={item.person.url}>{item.person.primary_name}</Link></li>
                     ))}
                     </ul>
                 )}
@@ -136,7 +147,7 @@ function UserInfoCard({user_data, id}: {user_data: UserProfile; id: number}) {
         )}
 
         <div>
-            <button onClick={logout}>logout</button><br/><br/>
+            <button onClick={LogoutAndHome}>logout</button><br/><br/>
             {/*<h1 color="red">DANGER ZONE:</h1><br/>
             <button onClick={} style={{backgroundColor: "red"}}>Delete user</button>*/}
         </div>
@@ -156,12 +167,17 @@ function UserPage() {
     //something needed to check for what user there is, instead of the hardcoded user id
     useEffect(() => {
 
-        if(!id) return;
+        if(!id || !token) return;
 
-        fetch('http://localhost:3000/api/users/${id}')
-            .then(res => res.json())
-            .then(data => {setProfile(data.results ?? data);})
-            .catch((err) => console.error('Failed to fetch profile:', err));
+        fetch(`/api/users/${id}`, {
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`,
+            },
+        })
+        .then(res => res.json())
+        .then(data => {setProfile(data.results ?? data);})
+        .catch((err) => console.error('Failed to fetch profile:', err));
     }, [id, token]);
 
     return (

@@ -69,13 +69,13 @@ usersRouter.put('/:id/ratings/:tconst', async (req, res) => {
 
 // GET /api/users/{id}/searches 200 | 404 gets a list of searches done
 usersRouter.get('/:id/searches', async (req, res) => {
-  const id = await getUser(Number(req.params));
+  const id = await getUser(Number(req.params.id));
   if (!id) {
     res.status(404).json({ error: 'User not found' });
     return;
   }
   const params = readPageParams(req.query);
-  const searches = await getSearchHistory(Number(req.params),params.limit ,params.offset);
+  const searches = await getSearchHistory(Number(req.params.id),params.limit ,params.offset);
   res.json(makePage(searches.map(toSearchedItem), params, req.originalUrl))
 });
 
