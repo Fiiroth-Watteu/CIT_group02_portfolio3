@@ -9,7 +9,7 @@ import type {
 import type { Page } from '../models/page';
 
 // Base URL of our backend API.
-const API_BASE_URL = 'http://localhost:3000/api';
+const API_BASE_URL = '/api';
 
 // Fetch the full information of one person using their IMDb ID.
 export async function getPersonById(nconst: string): Promise<Person> {
@@ -166,9 +166,7 @@ export async function getPersonBookmarks(
     }
 
     // Move to the next page if one exists.
-    pageUrl = data.next
-      ? new URL(data.next, 'http://localhost:3000').toString()
-      : null;
+    pageUrl = data.next || null;
   }
 
   return false;
