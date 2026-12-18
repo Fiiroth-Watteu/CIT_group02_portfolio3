@@ -74,9 +74,9 @@ function UserInfoCard({user_data, id}: {user_data: UserProfile; id: number}) {
                 <li>email: {user_data.email}</li>
             </ul> <br/> <br/>
             <div>
-                <button onClick={() => SelectTab("bookmarks")}>Bookmarks</button>
-                <button onClick={() => SelectTab("persons")}>Bookmarks</button>
-                <button onClick={() => SelectTab("searches")}>Searches</button>
+                <button onClick={() => SelectTab("bookmarks")}>Bookmarked titles</button>
+                <button onClick={() => SelectTab("persons")}>Bookmarked persons</button>
+                <button onClick={() => SelectTab("searches")}>Search history</button>
             </div>
 
             {loading && <p>Loading {activeTab}...</p>}
