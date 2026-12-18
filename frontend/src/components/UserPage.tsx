@@ -25,8 +25,8 @@ interface PersonBookmarkItem {
 
 interface SearchItem {
     id: string;
-    query: string;
-    time: string;
+    search_input: string;
+    searched_at: string;
 }
 
 type TabType = 'bookmarks' | 'persons' | 'searches';
@@ -107,7 +107,7 @@ function UserInfoCard({user_data, id}: {user_data: UserProfile; id: number}) {
                 ) : (
                     <ul>
                     {bookmarks.map((item) => (
-                        <li key={item.url}><Link to={item.title.url}>{item.title.primary_title}</Link></li>
+                        <li key={item.url}><Link to={item.title.url.slice(4)}>{item.title.primary_title}</Link></li>
                     ))}
                     </ul>
                 )}
@@ -122,7 +122,7 @@ function UserInfoCard({user_data, id}: {user_data: UserProfile; id: number}) {
                 ) : (
                     <ul>
                     {persons.map((item) => (
-                        <li key={item.url}><Link to={item.person.url}>{item.person.primary_name}</Link></li>
+                        <li key={item.url}><Link to={item.person.url.slice(4)}>{item.person.primary_name}</Link></li>
                     ))}
                     </ul>
                 )}
@@ -138,7 +138,7 @@ function UserInfoCard({user_data, id}: {user_data: UserProfile; id: number}) {
                 <ul>
                 {searches.map((item, index) => (
                     <li key={item.id ?? index}>
-                    {item.query} 
+                    {item.search_input} 
                     </li>
                 ))}
                 </ul>
@@ -175,7 +175,12 @@ function UserPage() {
                 "Authorization": `Bearer ${token}`,
             },
         })
-        .then(res => res.json())
+        .then(res => {
+            if (!res.ok) {
+                throw new Error(`HTTP error! status: ${res.status}`);
+            }
+            return res.json();
+        })
         .then(data => {setProfile(data.results ?? data);})
         .catch((err) => console.error('Failed to fetch profile:', err));
     }, [id, token]);
