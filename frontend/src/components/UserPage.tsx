@@ -37,6 +37,7 @@ function UserInfoCard({user_data, id}: {user_data: UserProfile; id: number}) {
     const [persons, setPersons] = useState<PersonBookmarkItem[]>([]);
     const [searches, setSearches] = useState<SearchItem[]>([]);
     const [loading, setLoading] = useState(false);
+    const { logout } = useAuth();
     
     async function SelectTab(tab: "bookmarks" | "persons" | "searches") {
         setActiveTab(tab);
@@ -66,9 +67,15 @@ function UserInfoCard({user_data, id}: {user_data: UserProfile; id: number}) {
             setLoading(false);
         }
     }
-    
+    /*
+    async function DeleteUser() {
+
+    }
+    */
     return (
         <div>
+            
+            
             <ul>
                 <li>username: {user_data.username}</li>
                 <li>email: {user_data.email}</li>
@@ -127,6 +134,13 @@ function UserInfoCard({user_data, id}: {user_data: UserProfile; id: number}) {
             )}
             </div>
         )}
+
+        <div>
+            <button onClick={logout}>logout</button><br/><br/>
+            {/*<h1 color="red">DANGER ZONE:</h1><br/>
+            <button onClick={} style={{backgroundColor: "red"}}>Delete user</button>*/}
+        </div>
+
         </div>
     );
 }
