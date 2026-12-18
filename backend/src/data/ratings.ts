@@ -4,6 +4,7 @@ export interface givenRating {
     user: number;
     title_id: string;
     score: number;
+    rated_at: number;
 }
 
 export async function getRatingHistory(user: number, limit: number, offset: number): Promise<givenRating[]> {

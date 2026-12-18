@@ -25,7 +25,7 @@ usersRouter.delete('/:id', async (req, res) => {
 
 // GET /api/users/{id} ...  get rofile  200 | 404
 usersRouter.get('/:id', async (req, res) => {
-  const id = await getUser(Number(req.params));
+  const id = await getUser(Number(req.params.id));
   if (!id) {
     res.status(404).json({ error: 'User not found' });
     return;
@@ -36,14 +36,14 @@ usersRouter.get('/:id', async (req, res) => {
 
 //GET /api/users/{id}/ratings 200 | 404 gets a list of ratings for a user
 usersRouter.get('/:id/ratings', async (req, res) => {
-  const id = await getUser(Number(req.params));
+  const id = await getUser(Number(req.params.id));
   if (!id) {
     res.status(404).json({ error: 'User not found' });
     return;
   }
   const params = readPageParams(req.query);
-  const ratings = await getRatingHistory(Number(req.params),params.limit ,params.offset);
-  res.json(makePage(ratings.map(toRatingItem), params, req.originalUrl))
+  const ratings = await getRatingHistory(Number(req.params.id),params.limit ,params.offset);
+  res.json(makePage(await Promise.all (ratings.map(toRatingItem)), params, req.originalUrl))
 });
 
 // PUT /api/users/{id}/ratings/{tconst}   200 | 400 | 401 | 403 | 404   give or change a rating (1-D.3)

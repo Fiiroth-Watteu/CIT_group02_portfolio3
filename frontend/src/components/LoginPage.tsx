@@ -29,8 +29,10 @@ function LoginPage() {
         <main >
             {failed && <p color="red">{error}</p>}
             <form action={handleSubmit}>
-                <input name="username" />
-                <input type="password" name="password" />
+                <>username:</> <br/>
+                <input name="username"/> <br/>
+                <>password:</> <br/>
+                <input type="password" name="password" /> <br/>
                 <button>Submit</button>
             </form><br/>
             <p>don't have a user?</p> <Link to="/register">register here</Link>

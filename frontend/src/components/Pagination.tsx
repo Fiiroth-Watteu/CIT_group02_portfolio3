@@ -1,4 +1,6 @@
 
+import { Pagination as BootstrapPagination } from 'react-bootstrap'
+
 interface PaginationProps {
   prev: string | null
   next: string | null
@@ -56,44 +58,39 @@ function Pagination({
   }
 
   return (
-    <nav className="pagination" aria-label="Pagination">
-      <button
-        type="button"
-        disabled={!prev || loading}
-        onClick={handlePrevious}
-      >
-        Previous
-      </button>
-
-      {pages.map((page) => (
-        <button
-          key={page.number}
-          type="button"
-          disabled={!page.url || loading}
-          aria-current={
-            page.number === currentPage ? 'page' : undefined
-          }
-          onClick={() => {
-            if (page.url) {
-              onPageChange(page.url)
-            }
-          }}
+    <nav aria-label="Pagination">
+      <BootstrapPagination className="title-pagination">
+        <BootstrapPagination.Prev
+          disabled={!prev || loading}
+          onClick={handlePrevious}
         >
-          {page.number}
-        </button>
-      ))}
+          Previous
+        </BootstrapPagination.Prev>
 
+        {pages.map((page) => (
+          <BootstrapPagination.Item
+            key={page.number}
+            active={page.number === currentPage}
+            disabled={!page.url || loading}
+            onClick={() => {
+              if (page.url) {
+                onPageChange(page.url)
+              }
+            }}
+          >
+            {page.number}
+          </BootstrapPagination.Item>
+        ))}
 
-      <button
-        type="button"
-        disabled={!next || loading}
-        onClick={handleNext}
-      >
-        Next  
-      </button> 
-     </nav>  
-   )
-  }
+        <BootstrapPagination.Next
+          disabled={!next || loading}
+          onClick={handleNext}
+        >
+          Next
+        </BootstrapPagination.Next>
+      </BootstrapPagination>
+    </nav>
+  )
+}
 
-  export default Pagination
-
+export default Pagination

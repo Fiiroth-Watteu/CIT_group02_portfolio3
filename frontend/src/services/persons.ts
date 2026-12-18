@@ -125,3 +125,97 @@ export async function getPersonWords(
 
   return data;
 }
+
+// Check whether a person is already bookmarked by the logged-in user.
+export async function getPersonBookmarks(
+  userId: number,
+  nconst: string,
+  token: string
+): Promise<boolean> {
+  // Start by requesting the first page of bookmarks (maximum 100).
+  let pageUrl: string | null =
+    `${API_BASE_URL}/users/${userId}/person-bookmarks?limit=100&offset=0`;
+
+  // Continue checking pages until the person is found or there are no more pages.
+  while (pageUrl) {
+    const response = await fetch(pageUrl, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error('Could not load person bookmarks.');
+    }
+
+    const data: Page<{
+      url: string;
+      person: {
+        url: string;
+        primary_name: string;
+      };
+    }> = await response.json();
+
+    // Check whether the current person exists in this page.
+    const isBookmarked = data.items.some(
+      (bookmark) => bookmark.person.url === `/api/persons/${nconst}`
+    );
+
+    if (isBookmarked) {
+      return true;
+    }
+
+    // Move to the next page if one exists.
+    pageUrl = data.next
+      ? new URL(data.next, 'http://localhost:3000').toString()
+      : null;
+  }
+
+  return false;
+}
+
+// Add a person to the logged-in user's bookmarks.
+export async function addPersonBookmark(
+  userId: number,
+  nconst: string,
+  token: string
+): Promise<void> {
+  const response = await fetch(
+    `${API_BASE_URL}/users/${userId}/person-bookmarks`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        person: `/api/persons/${nconst}`,
+      }),
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error('Could not add person bookmark.');
+  }
+}
+
+// Remove a person from the logged-in user's bookmarks.
+export async function removePersonBookmark(
+  userId: number,
+  nconst: string,
+  token: string
+): Promise<void> {
+  const response = await fetch(
+    `${API_BASE_URL}/users/${userId}/person-bookmarks/${nconst}`,
+    {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error('Could not remove person bookmark.');
+  }
+}

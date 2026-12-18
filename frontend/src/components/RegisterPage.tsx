@@ -1,8 +1,10 @@
-//is WIP
-import { useState, type ChangeEvent } from "react"
-import { Link, useNavigate } from 'react-router-dom'
+import { useState, type ChangeEvent } from "react";
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 function RegisterPage() {
+    const navigate = useNavigate();
+    const { login } = useAuth();
     const [PasswordMatch, setPasswordMatch] = useState({
         password: "",
         confirm_password: ""
@@ -19,20 +21,23 @@ function RegisterPage() {
         const password = formData.get("password") as string;
         //something here to send to register page and recive token then navigate to main page or profile
         try {
-            await fetch('/api/users', {
+            const response = await fetch("/api/users", {
                 method: "POST",
-                body: JSON.stringify({username, email, password})
-            })
-            .then(response => {
-                if(!response.ok) {
-                //something to show what error was given by the route
-                return response.json().then(response => {throw new Error(response.error)})
-            } return response.json()
-            })
-            .then(data => data.results);
-            //something to get token and then to navigate to main or profile
+                headers: {
+                    "Content-Type": "application/json", // Required so Express parses req.body
+                },
+                body: JSON.stringify({ username, email, password }),
+            });
 
+            const data = await response.json();
 
+            if (!response.ok) {
+                throw new Error(data.error || "Registration failed");
+            }
+
+            await login(username, password);
+
+            navigate("/")
         } catch (error) {
             const boolKey = "bool";
             const boolvalue = true;
@@ -49,8 +54,6 @@ function RegisterPage() {
         const key = e.target.name;
         const value = e.target.value;
         setPasswordMatch(a => ({...a, [key]: value}));
-        /*const password = formData.get("password") as string;
-        const confirm_password = formData.get("confirm_password") as string;*/
         if(PasswordMatch.password !== PasswordMatch.confirm_password) {
             setMismatch(true);
             return
@@ -62,15 +65,19 @@ function RegisterPage() {
     return (
         <main>
             <form action={handleSubmit}>
+                <>username:</> <br/>
                 <input type="text" name="username" /> <br/>
+                <>email: </> <br/>
                 <input type="text" name="email" /> <br/>
+                <>password:</> <br/>
                 <input type="password" name="password" onChange={handleChange}/> <br/>
+                <>confirm password:</> <br/>
                 <input type="password" name="confirm_password" onChange={handleChange}/> <br/>
                 <button>Submit</button>
             </form>
-            <p hidden = {mismatch} color="red" >"password" and "confirm password" must match</p>
-            <p hidden = {wasError.bool} color="red" >Error registering user: {wasError.error_message}</p>
-            <p>don't have a user?</p> <Link to="/login">login here</Link>
+            <p hidden = {!mismatch} color="red" >"password" and "confirm password" must match</p>
+            <p hidden = {!wasError.bool} color="red" >Error registering user: {wasError.error_message}</p>
+            <p>don't have a user? <Link to="/login">login here</Link></p> 
         </main>
     );
 }

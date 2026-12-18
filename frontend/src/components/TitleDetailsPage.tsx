@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import './TitleDetailsPage.css'
 import { Link } from 'react-router-dom'
 import Pagination from './Pagination'
+import { useAuth } from '../context/AuthContext'
 
 interface TitleDetails {
   url: string
@@ -68,13 +69,7 @@ interface TitleDetailsPageProps {
 }
 
 function TitleDetailsPage({ tconst }: TitleDetailsPageProps) {
-  const [showLogin, setShowLogin] = useState(false)
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
-  const [loginError, setLoginError] = useState('')
-  const [isLoggedIn, setIsLoggedIn] = useState(false)
-  const [userId, setUserId] = useState<number | null>(null)
-  const [token, setToken] = useState('')
+  const { user, token } = useAuth()
   const [title, setTitle] = useState<TitleDetails | null>(null)
   const [selectedRating, setSelectedRating] = useState<number | ''>('')
   const [ratingMessage, setRatingMessage] = useState('')
@@ -97,60 +92,57 @@ function TitleDetailsPage({ tconst }: TitleDetailsPageProps) {
   const [similarLoading, setSimilarLoading] = useState(false)
   const [similarError, setSimilarError] = useState('')
   const similarSectionRef = useRef<HTMLDivElement>(null)
-async function handleLogin() {
-  setLoginError('')
+useEffect(() => {
+  let cancelled = false
 
-  try {
-    const response = await fetch('/api/tokens', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ username, password }),
-    })
-
-    const data = await response.json()
-
-    if (!response.ok) {
-      setLoginError(data.error || 'Login failed')
+  async function checkBookmark() {
+    if (!user || !token) {
+      setIsBookmarked(false)
       return
     }
 
-    const id = Number(data.user.split('/').pop())
-
-    setToken(data.token)
-    setUserId(id)
-    setIsLoggedIn(true)
-    setShowLogin(false)
-    setPassword('')
-    const bookmarkResponse = await fetch(
-      `/api/users/${id}/title-bookmarks`,
-      {
-        headers: {
-          Authorization: `Bearer ${data.token}`,
-        },
-      }
-    )
-
-    if (bookmarkResponse.ok) {
-      const bookmarkData = await bookmarkResponse.json()
-
-      const alreadyBookmarked = bookmarkData.items.some(
-        (item: { title: { url: string } }) =>
-         item.title.url === `/api/titles/${tconst}`
+    try {
+      const response = await fetch(
+        `/api/users/${user.id}/title-bookmarks`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
       )
 
-      setIsBookmarked(alreadyBookmarked)
+      if (!response.ok) {
+        return
+      }
+
+      const data = await response.json()
+
+      const alreadyBookmarked = data.items.some(
+        (item: { title: { url: string } }) =>
+          item.title.url === `/api/titles/${tconst}`
+      )
+
+      if (!cancelled) {
+        setIsBookmarked(alreadyBookmarked)
+      }
+    } catch {
+      if (!cancelled) {
+        setIsBookmarked(false)
+      }
     }
-  } catch {
-    setLoginError('Could not connect to the server.')
   }
-}
+
+  checkBookmark()
+
+  return () => {
+    cancelled = true
+  }
+}, [user, token, tconst])
 async function handleRating() {
   setRatingMessage('')
   setRatingError('')
 
-  if (!isLoggedIn || userId === null || !token) {
+  if (!user || !token) {
     setRatingError('Please log in first.')
     return
   }
@@ -162,7 +154,7 @@ async function handleRating() {
 
   try {
     const response = await fetch(
-      `/api/users/${userId}/ratings/${tconst}`,
+      `/api/users/${user.id}/ratings/${tconst}`,
       {
         method: 'PUT',
         headers: {
@@ -191,14 +183,14 @@ async function handleBookmark() {
   setBookmarkMessage('')
   setBookmarkError('')
 
-  if (!isLoggedIn || userId === null || !token) {
+  if (!user || !token) {
     setBookmarkError('Please log in first.')
     return
   }
 
   try {
     const response = await fetch(
-      `/api/users/${userId}/title-bookmarks`,
+      `/api/users/${user.id}/title-bookmarks`,
       {
         method: 'POST',
         headers: {
@@ -228,14 +220,14 @@ async function handleRemoveBookmark() {
   setBookmarkMessage('')
   setBookmarkError('')
 
-  if (!isLoggedIn || userId === null || !token) {
+  if (!user || !token) {
     setBookmarkError('Please log in first.')
     return
   }
 
   try {
     const response = await fetch(
-      `/api/users/${userId}/title-bookmarks/${tconst}`,
+      `/api/users/${user.id}/title-bookmarks/${tconst}`,
       {
         method: 'DELETE',
         headers: {
@@ -413,70 +405,6 @@ async function handleRemoveBookmark() {
   return (
     <main className="title-page">
       
-{/* Navbar */}
-<nav className="navbar bg-dark" data-bs-theme="dark">
-  <div className="container">
-    <h2 className="navbar-logo text-white">Movies</h2>
-
-    <input
-      type="search"
-      className="form-control mx-3"
-      placeholder="Search titles and persons"
-      aria-label="Search movies"
-    />
-
-    <div className="navbar-account">
-      {isLoggedIn ? (
-        <button type="button" className="btn btn-link text-white">
-          Profile
-        </button>
-      ) : (
-        <button
-          type="button"
-          className="btn btn-link text-white"
-          onClick={() => setShowLogin(true)}
-        >
-          Log in
-        </button>
-      )}
-    </div>
-  </div>
-</nav>
-
-{showLogin && (
-  <div className="login-modal">
-    <div className="login-form">
-      <h2>Log in</h2>
-
-      <input
-        type="text"
-        placeholder="Username"
-        value={username}
-        onChange={(e) => setUsername(e.target.value)}
-      />
-
-      <input
-        type="password"
-        placeholder="Password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
-
-      {loginError && <p className="login-error">{loginError}</p>}
-
-      <button type="button" onClick={handleLogin}>
-        Log in
-      </button>
-
-      <button
-        type="button"
-        onClick={() => setShowLogin(false)}
-      >
-        Cancel
-      </button>
-    </div>
-  </div>
-)}
       {/* Main title information */}
       <section className="title-content">
         <div className="title-main">
@@ -530,7 +458,7 @@ async function handleRemoveBookmark() {
            <button
              type="button"
              onClick={handleRating}
-             disabled={!isLoggedIn}
+             disabled={!user || !token}
            >
              Save Rating
            </button>
@@ -543,7 +471,7 @@ async function handleRemoveBookmark() {
             className="bookmark-button"
             type="button"
             onClick={isBookmarked ? handleRemoveBookmark : handleBookmark}
-            disabled={!isLoggedIn}
+            disabled={!user || !token}
           >
             {isBookmarked ? 'Remove Bookmark' : 'Bookmark'}
           </button>
@@ -600,7 +528,9 @@ async function handleRemoveBookmark() {
             ) : (
               similarTitles.map((item) => (
                 <div className="similar-title-row" key={item.url}>
-                  <span>{item.primary_title}</span>
+                  <Link to={item.url.replace('/api', '')}>
+                    {item.primary_title}
+                  </Link>
                   <span>{item.similarity_score}</span>
                 </div>
               ))
