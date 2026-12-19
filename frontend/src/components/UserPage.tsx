@@ -204,11 +204,14 @@ function UserPage() {
     const { user, token } = useAuth();
     const id = user?.id;
     const [profile, setProfile] = useState<UserProfile | null>(null);
+    const [error, setError] = useState<string | null>(null);
 
     //something needed to check for what user there is, instead of the hardcoded user id
     useEffect(() => {
 
         if(!id || !token) return;
+
+        setError(null);
 
         fetch(`/api/users/${id}`, {
             headers: {
@@ -222,14 +225,24 @@ function UserPage() {
             }
             return res.json();
         })
-        .then(data => {setProfile(data.results ?? data);})
-        .catch((err) => console.error('Failed to fetch profile:', err));
+        .then(data => {
+            const userData = data.results ?? data;
+            if (!userData) throw new Error("Empty profile data");
+            setProfile(userData);
+        })
+        .catch((err) => {
+            console.error('Failed to fetch profile:', err);
+            setError(err.message || 'Failed to load profile');
+        });
     }, [id, token]);
 
     return (
         <main>
             <section>
                 {id ? (
+                    error ? (
+                        <p>Error: {error}</p>
+                    ) :
                     profile ? (
                         <div>
                             <UserInfoCard user_data={profile} id={id} />
