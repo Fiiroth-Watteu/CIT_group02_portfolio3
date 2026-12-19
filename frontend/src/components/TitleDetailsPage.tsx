@@ -392,7 +392,7 @@ useEffect(() => {
     setActorsError('')
 
     try {
-      const data = await getActorPage(actorsUrl)
+      const data = await getActorPage(actorsUrl!)
 
       if (!cancelled) {
         setActors(data.items)
@@ -440,7 +440,7 @@ useEffect(() => {
     setSimilarError('')
 
     try {
-      const data = await getSimilarPage(similarUrl)
+      const data = await getSimilarPage(similarUrl!)
 
       if (!cancelled) {
         setSimilarTitles(data.items)
