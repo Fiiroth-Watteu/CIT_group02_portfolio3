@@ -37,11 +37,13 @@ function UserInfoCard({user_data, id}: {user_data: UserProfile; id: number}) {
     const [persons, setPersons] = useState<PersonBookmarkItem[]>([]);
     const [searches, setSearches] = useState<SearchItem[]>([]);
     const [loading, setLoading] = useState(false);
+    const [tabError, setTabError] = useState("");
     const { logout, token } = useAuth();
     const navigate = useNavigate();
     
     async function SelectTab(tab: "bookmarks" | "persons" | "searches") {
         setActiveTab(tab);
+        setTabError("");
         setLoading(true);
 
         const fetchURL: Record<TabType, string> = {
@@ -67,7 +69,7 @@ function UserInfoCard({user_data, id}: {user_data: UserProfile; id: number}) {
                 setSearches(list);
             }
         } catch (error) {
-            console.error(`Failed to fetch ${tab}:`, error);
+            setTabError(`Failed to fetch ${tab}:` + error);
         } finally {
             setLoading(false);
         }
@@ -143,13 +145,18 @@ function UserInfoCard({user_data, id}: {user_data: UserProfile; id: number}) {
                 ))}
                 </ul>
             )}
+
+            {!loading && tabError.length !== 0 && (
+                <p>{tabError}</p>
+            )}
+
             </div>
         )}
 
         <div>
             <button onClick={LogoutAndHome}>logout</button><br/><br/>
             {/*<h1 color="red">DANGER ZONE:</h1><br/>
-            <button onClick={} style={{backgroundColor: "red"}}>Delete user</button>*/}
+            <button onClick={DeteleUser} style={{backgroundColor: "red"}}>Delete user</button>*/}
         </div>
 
         </div>
