@@ -209,7 +209,7 @@ function UserPage() {
     //something needed to check for what user there is, instead of the hardcoded user id
     useEffect(() => {
 
-        if(!id || !token) return;
+        if(id === undefined || id === null || !token) return;
 
         setError(null);
 
