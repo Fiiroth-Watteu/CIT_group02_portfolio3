@@ -67,9 +67,7 @@ function PersonPage({ nconst }: PersonPageProps) {
         setLoading(true);
         setError('');
 
-        // The service handles the API request and error response.
         const data = await getPersonById(nconst);
-
         setPerson(data);
       } catch (err) {
         setError(
@@ -282,79 +280,86 @@ function PersonPage({ nconst }: PersonPageProps) {
 
           <hr />
 
-          {/* Display people who have worked with this person. */}
-          <h5 className="mb-3">Co-players</h5>
+          {/* Display co-players and word frequencies side by side. */}
+          <div className="row g-4">
 
-          {coPlayersLoading && <p>Loading co-players...</p>}
+            {/* Left column: Co-players. */}
+            <div className="col-12 col-md-6">
+              <h5 className="mb-3">Co-players</h5>
 
-          {coPlayersError && (
-            <div className="alert alert-danger">{coPlayersError}</div>
-          )}
+              {coPlayersLoading && <p>Loading co-players...</p>}
 
-          {!coPlayersLoading && !coPlayersError && coPlayers.length === 0 && (
-            <p>No co-players found.</p>
-          )}
-
-          {!coPlayersLoading && coPlayers.length > 0 && (
-            <>
-              <ul>
-                {coPlayers.map((coPlayer) => (
-                  <li key={coPlayer.url}>
-                    <Link to={`/persons/${coPlayer.url.split('/').pop()}`}>
-                      {coPlayer.primary_name}
-                    </Link>
-                    {' — worked together '}
-                    {coPlayer.frequency} times
-                  </li>
-                ))}
-              </ul>
-
-              {coPlayersPage && (
-                <Pagination
-                  prev={coPlayersPage.prev}
-                  next={coPlayersPage.next}
-                  loading={coPlayersLoading}
-                  onPageChange={handleCoPlayersPageChange}
-                />
+              {coPlayersError && (
+                <div className="alert alert-danger">{coPlayersError}</div>
               )}
-            </>
-          )}
 
-          <hr />
-
-          {/* Display frequently used words from this person's titles. */}
-          <h5 className="mb-3">Word Frequencies</h5>
-
-          {wordsLoading && <p>Loading word frequencies...</p>}
-
-          {wordsError && (
-            <div className="alert alert-danger">{wordsError}</div>
-          )}
-
-          {!wordsLoading && !wordsError && words.length === 0 && (
-            <p>No word frequencies found.</p>
-          )}
-
-          {!wordsLoading && words.length > 0 && (
-            <>
-              <ul>
-                {words.map((item) => (
-                  <li key={item.word}>
-                    {item.word} — {item.frequency}
-                  </li>
-                ))}
-              </ul>
-
-              {wordsPage && (
-                <Pagination
-                  prev={wordsPage.prev}
-                  next={wordsPage.next}
-                  loading={wordsLoading}
-                  onPageChange={handleWordsPageChange}
-                />
+              {!coPlayersLoading && !coPlayersError && coPlayers.length === 0 && (
+                <p>No co-players found.</p>
               )}
-            </>
-          )}
+
+              {!coPlayersLoading && coPlayers.length > 0 && (
+                <>
+                  <ul>
+                    {coPlayers.map((coPlayer) => (
+                      <li key={coPlayer.url}>
+                        <Link to={`/persons/${coPlayer.url.split('/').pop()}`}>
+                          {coPlayer.primary_name}
+                        </Link>
+                        {' — worked together '}
+                        {coPlayer.frequency} times
+                      </li>
+                    ))}
+                  </ul>
+
+                  {coPlayersPage && (
+                    <Pagination
+                      prev={coPlayersPage.prev}
+                      next={coPlayersPage.next}
+                      loading={coPlayersLoading}
+                      onPageChange={handleCoPlayersPageChange}
+                    />
+                  )}
+                </>
+              )}
+            </div>
+
+            {/* Right column: Person words. */}
+            <div className="col-12 col-md-6">
+              <h5 className="mb-3">Person words</h5>
+
+              {wordsLoading && <p>Loading word frequencies...</p>}
+
+              {wordsError && (
+                <div className="alert alert-danger">{wordsError}</div>
+              )}
+
+              {!wordsLoading && !wordsError && words.length === 0 && (
+                <p>No word frequencies found.</p>
+              )}
+
+              {!wordsLoading && words.length > 0 && (
+                <>
+                  <ul>
+                    {words.map((item) => (
+                      <li key={item.word}>
+                        {item.word} — {item.frequency}
+                      </li>
+                    ))}
+                  </ul>
+
+                  {wordsPage && (
+                    <Pagination
+                      prev={wordsPage.prev}
+                      next={wordsPage.next}
+                      loading={wordsLoading}
+                      onPageChange={handleWordsPageChange}
+                    />
+                  )}
+                </>
+              )}
+            </div>
+
+          </div>
         </div>
       </div>
     </div>

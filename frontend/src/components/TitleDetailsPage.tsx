@@ -43,6 +43,23 @@ interface SimilarPage {
   prev: string | null
   next: string | null
 }
+interface RatingHistoryPage {
+  items: {
+    url: string
+    rating_score: number
+  }[]
+  prev: string | null
+  next: string | null
+}
+interface BookmarkPage {
+  items: {
+    title: {
+      url: string
+    }
+  }[]
+  prev: string | null
+  next: string | null
+}
 
 async function getActorPage(url: string): Promise<ActorPage> {
   const response = await fetch(url)
@@ -96,38 +113,45 @@ useEffect(() => {
   let cancelled = false
 
   async function checkBookmark() {
+    setIsBookmarked(false)
+
     if (!user || !token) {
-      setIsBookmarked(false)
       return
     }
 
     try {
-      const response = await fetch(
-        `/api/users/${user.id}/title-bookmarks`,
-        {
+      let url: string | null =
+        `/api/users/${user.id}/title-bookmarks?limit=100`
+
+      while (url && !cancelled) {
+        const response = await fetch(url, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
+        })
+
+        if (!response.ok) {
+          throw new Error('Could not load bookmarks')
         }
-      )
 
-      if (!response.ok) {
-        return
+        const data: BookmarkPage = await response.json()
+
+        const alreadyBookmarked = data.items.some(
+          (item) => item.title.url === `/api/titles/${tconst}`
+        )
+
+        if (alreadyBookmarked) {
+          if (!cancelled) {
+            setIsBookmarked(true)
+          }
+          return
+        }
+
+        url = data.next
       }
-
-      const data = await response.json()
-
-      const alreadyBookmarked = data.items.some(
-        (item: { title: { url: string } }) =>
-          item.title.url === `/api/titles/${tconst}`
-      )
-
+    } catch (error) {
       if (!cancelled) {
-        setIsBookmarked(alreadyBookmarked)
-      }
-    } catch {
-      if (!cancelled) {
-        setIsBookmarked(false)
+        console.error('Could not load bookmark:', error)
       }
     }
   }
@@ -138,6 +162,63 @@ useEffect(() => {
     cancelled = true
   }
 }, [user, token, tconst])
+
+useEffect(() => {
+  let cancelled = false
+
+  async function loadPreviousRating() {
+    setSelectedRating('')
+
+    if (!user || !token) {
+      return
+    }
+
+    try {
+      let url: string | null =
+        `/api/users/${user.id}/ratings?limit=100`
+
+      while (url && !cancelled) {
+        const response = await fetch(url, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        })
+
+        if (!response.ok) {
+  const errorText = await response.text()
+  console.error('Rating API error:', response.status, errorText)
+  throw new Error('Could not load previous rating')
+}
+
+        const data: RatingHistoryPage = await response.json()
+
+        const previousRating = data.items.find(
+          (item) => item.url === `/api/titles/${tconst}`
+        )
+
+        if (previousRating) {
+          if (!cancelled) {
+            setSelectedRating(previousRating.rating_score)
+          }
+          return
+        }
+
+        url = data.next
+      }
+    } catch (error) {
+      if (!cancelled) {
+        console.error('Could not load previous rating:', error)
+      }
+    }
+  }
+
+  loadPreviousRating()
+
+  return () => {
+    cancelled = true
+  }
+}, [user, token, tconst])
+
 async function handleRating() {
   setRatingMessage('')
   setRatingError('')
@@ -251,104 +332,138 @@ async function handleRemoveBookmark() {
   
 
   useEffect(() => {
-    async function fetchTitle() {
-      try {
-        const response = await fetch(`/api/titles/${tconst}`)
+  let cancelled = false
 
-        if (!response.ok) {
-          throw new Error('Could not load movie details')
-        }
+  async function fetchTitle() {
+    setLoading(true)
+    setError('')
+    setTitle(null)
 
-        const data: TitleDetails = await response.json()
+    try {
+      const response = await fetch(`/api/titles/${tconst}`)
+
+      if (!response.ok) {
+        throw new Error('Could not load movie details')
+      }
+
+      const data: TitleDetails = await response.json()
+
+      if (!cancelled) {
         setTitle(data)
-      } catch {
+      }
+    } catch {
+      if (!cancelled) {
         setError('Movie details could not be loaded.')
-      } finally {
+      }
+    } finally {
+      if (!cancelled) {
         setLoading(false)
       }
     }
+  }
 
-    fetchTitle()
-  }, [tconst])
+  fetchTitle()
+
+  return () => {
+    cancelled = true
+  }
+}, [tconst])
 
   // Load popular actors
-  useEffect(() => {
-    const actorsUrl = title?.actors
-    if (typeof actorsUrl !== 'string') return
+useEffect(() => {
+  const actorsUrl = title?.actors
 
-    let cancelled = false
+  if (typeof actorsUrl !== 'string') {
+    setActors([])
+    setActorsPrev(null)
+    setActorsNext(null)
+    setActorsError('')
+    setActorsLoading(false)
+    return
+  }
 
-    async function fetchActors() {
-      setActorsLoading(true)
-      setActorsError('')
+  let cancelled = false
 
-      try {
-        const data = await getActorPage(actorsUrl!)
+  async function fetchActors() {
+    setActors([])
+    setActorsPrev(null)
+    setActorsNext(null)
+    setActorsLoading(true)
+    setActorsError('')
 
-        if (!cancelled) {
-          setActors(data.items)
-          console.log('Actors pagination:', {
-  total: data.items.length,
-  prev: data.prev,
-  next: data.next,
-})
-          setActorsPrev(data.prev)
-          setActorsNext(data.next)
-        }
-      } catch {
-        if (!cancelled) {
-          setActorsError('Popular actors could not be loaded.')
-        }
-      } finally {
-        if (!cancelled) {
-          setActorsLoading(false)
-        }
+    try {
+      const data = await getActorPage(actorsUrl!)
+
+      if (!cancelled) {
+        setActors(data.items)
+        setActorsPrev(data.prev)
+        setActorsNext(data.next)
+      }
+    } catch {
+      if (!cancelled) {
+        setActorsError('Popular actors could not be loaded.')
+      }
+    } finally {
+      if (!cancelled) {
+        setActorsLoading(false)
       }
     }
+  }
 
-    fetchActors()
+  fetchActors()
 
-    return () => {
-      cancelled = true
-    }
-  }, [title?.actors])
+  return () => {
+    cancelled = true
+  }
+}, [title?.actors])
 
   // Load similar titles
-  useEffect(() => {
-    const similarUrl = title?.similar
-    if (typeof similarUrl !== 'string') return
+useEffect(() => {
+  const similarUrl = title?.similar
 
-    let cancelled = false
+  if (typeof similarUrl !== 'string') {
+    setSimilarTitles([])
+    setSimilarPrev(null)
+    setSimilarNext(null)
+    setSimilarError('')
+    setSimilarLoading(false)
+    return
+  }
 
-    async function fetchSimilarTitles() {
-      setSimilarLoading(true)
-      setSimilarError('')
+  let cancelled = false
 
-      try {
-        const data = await getSimilarPage(similarUrl!)
+  async function fetchSimilarTitles() {
+    setSimilarTitles([])
+    setSimilarPrev(null)
+    setSimilarNext(null)
+    setSimilarLoading(true)
+    setSimilarError('')
 
-        if (!cancelled) {
-          setSimilarTitles(data.items)
-          setSimilarPrev(data.prev)
-          setSimilarNext(data.next)
-        }
-      } catch {
-        if (!cancelled) {
-          setSimilarError('Similar titles could not be loaded.')
-        }
-      } finally {
-        if (!cancelled) {
-          setSimilarLoading(false)
-        }
+    try {
+      const data = await getSimilarPage(similarUrl!)
+
+      if (!cancelled) {
+        setSimilarTitles(data.items)
+        setSimilarPrev(data.prev)
+        setSimilarNext(data.next)
+      }
+    } catch {
+      if (!cancelled) {
+        setSimilarError('Similar titles could not be loaded.')
+      }
+    } finally {
+      if (!cancelled) {
+        setSimilarLoading(false)
       }
     }
+  }
 
-    fetchSimilarTitles()
+  fetchSimilarTitles()
 
-    return () => {
-      cancelled = true
-    }
-  }, [title?.similar])
+  return () => {
+    cancelled = true
+  }
+}, [title?.similar])
 
   async function changeActorPage(url: string) {
     setActorsLoading(true)
