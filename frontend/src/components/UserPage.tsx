@@ -62,6 +62,7 @@ function UserInfoCard({user_data, id}: {user_data: UserProfile; id: number}) {
 
             if(!res.ok) {
                 setTabError(data.error || `failed to fetch ${tab}`)
+                return
             }
 
             const list = data.items ?? [];
