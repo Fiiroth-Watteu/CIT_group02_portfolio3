@@ -59,6 +59,11 @@ function UserInfoCard({user_data, id}: {user_data: UserProfile; id: number}) {
                 },
             });
             const data = await res.json();
+
+            if(!res.ok) {
+                setTabError(data.error || `failed to fetch ${tab}`)
+            }
+
             const list = data.items ?? [];
 
             if (tab === 'bookmarks') {
@@ -68,8 +73,8 @@ function UserInfoCard({user_data, id}: {user_data: UserProfile; id: number}) {
             } else {
                 setSearches(list);
             }
-        } catch (error) {
-            setTabError(`Failed to fetch ${tab}:` + error);
+        } catch {
+            setTabError(`Failed to fetch ${tab}`);
         } finally {
             setLoading(false);
         }
