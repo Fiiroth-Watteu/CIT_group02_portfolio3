@@ -19,12 +19,11 @@ function RegisterPage() {
         const username = formData.get("username") as string;
         const email = formData.get("email") as string;
         const password = formData.get("password") as string;
-        //something here to send to register page and recive token then navigate to main page or profile
         try {
             const response = await fetch("/api/users", {
                 method: "POST",
                 headers: {
-                    "Content-Type": "application/json", // Required so Express parses req.body
+                    "Content-Type": "application/json", 
                 },
                 body: JSON.stringify({ username, email, password }),
             });

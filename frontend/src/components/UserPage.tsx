@@ -55,7 +55,7 @@ function UserInfoCard({user_data, id}: {user_data: UserProfile; id: number}) {
         try {
             const res = await fetch(fetchURL[tab], {
                 headers: {
-                    "Authorization": `Bearer ${token}`, // <-- Send token here
+                    "Authorization": `Bearer ${token}`,
                 },
             });
             const data = await res.json();
