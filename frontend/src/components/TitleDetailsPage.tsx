@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import './TitleDetailsPage.css'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import Pagination from './Pagination'
 import { useAuth } from '../context/AuthContext'
 
@@ -87,6 +87,7 @@ interface TitleDetailsPageProps {
 
 function TitleDetailsPage({ tconst }: TitleDetailsPageProps) {
   const { user, token } = useAuth()
+  const navigate = useNavigate()
   const [title, setTitle] = useState<TitleDetails | null>(null)
   const [selectedRating, setSelectedRating] = useState<number | ''>('')
   const [ratingMessage, setRatingMessage] = useState('')
@@ -224,7 +225,7 @@ async function handleRating() {
   setRatingError('')
 
   if (!user || !token) {
-    setRatingError('Please log in first.')
+    navigate('/login')
     return
   }
 
@@ -265,7 +266,7 @@ async function handleBookmark() {
   setBookmarkError('')
 
   if (!user || !token) {
-    setBookmarkError('Please log in first.')
+    navigate('/login')
     return
   }
 
@@ -302,7 +303,7 @@ async function handleRemoveBookmark() {
   setBookmarkError('')
 
   if (!user || !token) {
-    setBookmarkError('Please log in first.')
+    navigate('/login')
     return
   }
 
@@ -384,7 +385,7 @@ useEffect(() => {
 
   let cancelled = false
 
-  async function fetchActors() {
+  async function fetchActors(url: string) {
     setActors([])
     setActorsPrev(null)
     setActorsNext(null)
@@ -392,7 +393,7 @@ useEffect(() => {
     setActorsError('')
 
     try {
-      const data = await getActorPage(actorsUrl!)
+      const data = await getActorPage(url)
 
       if (!cancelled) {
         setActors(data.items)
@@ -410,7 +411,7 @@ useEffect(() => {
     }
   }
 
-  fetchActors()
+  fetchActors(actorsUrl)
 
   return () => {
     cancelled = true
@@ -432,7 +433,7 @@ useEffect(() => {
 
   let cancelled = false
 
-  async function fetchSimilarTitles() {
+  async function fetchSimilarTitles(url: string) {
     setSimilarTitles([])
     setSimilarPrev(null)
     setSimilarNext(null)
@@ -440,7 +441,7 @@ useEffect(() => {
     setSimilarError('')
 
     try {
-      const data = await getSimilarPage(similarUrl!)
+      const data = await getSimilarPage(url)
 
       if (!cancelled) {
         setSimilarTitles(data.items)
@@ -458,7 +459,7 @@ useEffect(() => {
     }
   }
 
-  fetchSimilarTitles()
+  fetchSimilarTitles(similarUrl)
 
   return () => {
     cancelled = true
@@ -573,7 +574,7 @@ useEffect(() => {
            <button
              type="button"
              onClick={handleRating}
-             disabled={!user || !token}
+
            >
              Save Rating
            </button>
@@ -586,7 +587,7 @@ useEffect(() => {
             className="bookmark-button"
             type="button"
             onClick={isBookmarked ? handleRemoveBookmark : handleBookmark}
-            disabled={!user || !token}
+
           >
             {isBookmarked ? 'Remove Bookmark' : 'Bookmark'}
           </button>
