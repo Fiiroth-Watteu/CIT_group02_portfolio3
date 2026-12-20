@@ -53,6 +53,9 @@ function RegisterPage() {
         const key = e.target.name;
         const value = e.target.value;
         setPasswordMatch(a => ({...a, [key]: value}));
+        if(PasswordMatch.password.length === 0 || PasswordMatch.confirm_password.length === 0) {
+            return
+        }
         if(PasswordMatch.password !== PasswordMatch.confirm_password) {
             setMismatch(true);
             return
