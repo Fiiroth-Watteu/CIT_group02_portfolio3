@@ -1,5 +1,5 @@
 import type { Page } from '../models/page';
-import type { TitleSearchResult, SearchMode } from '../models/title';
+import type { TitleSearchResult, SearchMode, Title } from '../models/title';
 
 // Searches titles through the backend: GET /api/titles?q=...&mode=...&limit=...&offset=...
 // Covers exact-match (1-D.11), best-match (1-D.12) and weighted search (1-D.14).
@@ -30,6 +30,17 @@ export async function searchTitles(
   // The service only fetches data; the component decides how to show the error.
   if (!response.ok) {
     throw new Error('Could not search for titles.');
+  }
+
+  return response.json();
+}
+
+// Fetches one title: GET /api/titles/{tconst}. Used for the featured titles on the main page.
+export async function getTitle(tconst: string): Promise<Title> {
+  const response = await fetch(`/api/titles/${encodeURIComponent(tconst)}`);
+
+  if (!response.ok) {
+    throw new Error('Could not load the title.');
   }
 
   return response.json();
