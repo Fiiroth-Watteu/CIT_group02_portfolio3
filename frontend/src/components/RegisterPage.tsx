@@ -52,16 +52,17 @@ function RegisterPage() {
     function handleChange(e: ChangeEvent<HTMLInputElement>) {
         const key = e.target.name;
         const value = e.target.value;
-        setPasswordMatch(a => ({...a, [key]: value}));
-        if(PasswordMatch.password.length === 0 || PasswordMatch.confirm_password.length === 0) {
-            return
-        }
-        if(PasswordMatch.password !== PasswordMatch.confirm_password) {
-            setMismatch(true);
-            return
-        } else {
-            setMismatch(false);
+        const nextPasswords = {
+        ...PasswordMatch,
+        [key]: value,
         };
+        setPasswordMatch(nextPasswords);
+        if(nextPasswords.password.length === 0 || nextPasswords.confirm_password.length === 0) {
+            setMismatch(false);
+            return;
+        }
+        
+        setMismatch(nextPasswords.password !== nextPasswords.confirm_password);
     }
 
     return (
@@ -77,8 +78,8 @@ function RegisterPage() {
                 <input type="password" name="confirm_password" onChange={handleChange}/> <br/>
                 <button disabled = {mismatch}>Submit</button>
             </form>
-            <p hidden = {!mismatch} color="red" >"password" and "confirm password" must match</p>
-            <p hidden = {!wasError.bool} color="red" >Error registering user: {wasError.error_message}</p>
+            <p hidden = {!mismatch} style={{ color: "red" }} >"password" and "confirm password" must match</p>
+            <p hidden = {!wasError.bool} style={{ color: "red" }} >Error registering user: {wasError.error_message}</p>
             <p>don't have a user? <Link to="/login">login here</Link></p> 
         </main>
     );
