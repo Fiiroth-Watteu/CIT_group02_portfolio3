@@ -5,21 +5,37 @@ import { useAuth } from '../context/AuthContext';
 function RegisterPage() {
     const navigate = useNavigate();
     const { login } = useAuth();
-    const [PasswordMatch, setPasswordMatch] = useState({
+    const [passwords, setPasswords] = useState({
         password: "",
         confirm_password: ""
     });
+    const inputsFilled = passwords.password.length > 0 && passwords.confirm_password.length > 0;
     const [mismatch, setMismatch] = useState(false);
     const [wasError, setWasError] = useState({
         bool: false,
         error_message: ""
     });
+    
+
+    const isFormInvalid = mismatch || !inputsFilled;
 
     async function handleSubmit(formData: FormData) {
         const username = formData.get("username") as string;
         const email = formData.get("email") as string;
         const password = formData.get("password") as string;
+        const confirmPassword = String(formData.get("confirm_password") ?? "");
+
+        if (!confirmPassword) {
+            setWasError({
+                bool: true,
+                error_message: "Please confirm your password.",
+            });
+            return;
+        }
+
         try {
+            setWasError({bool: false, error_message: ""})
+
             const response = await fetch("/api/users", {
                 method: "POST",
                 headers: {
@@ -38,12 +54,10 @@ function RegisterPage() {
 
             navigate("/")
         } catch (error) {
-            const boolKey = "bool";
-            const boolvalue = true;
-            setWasError(a => ({...a, [boolKey]: boolvalue}));
-            const errorKey = "error_message";
-            const errorvalue = String(error);
-            setWasError(a => ({...a, [errorKey]: errorvalue}));
+            setWasError({
+                bool: true,
+                error_message: error instanceof Error ? error.message : String(error),
+            });
         }
         
         
@@ -53,15 +67,10 @@ function RegisterPage() {
         const key = e.target.name;
         const value = e.target.value;
         const nextPasswords = {
-        ...PasswordMatch,
+        ...passwords,
         [key]: value,
         };
-        setPasswordMatch(nextPasswords);
-        if(nextPasswords.password.length === 0 || nextPasswords.confirm_password.length === 0) {
-            setMismatch(false);
-            return;
-        }
-        
+        setPasswords(nextPasswords);
         setMismatch(nextPasswords.password !== nextPasswords.confirm_password);
     }
 
@@ -69,14 +78,14 @@ function RegisterPage() {
         <main>
             <form action={handleSubmit}>
                 <>username:</> <br/>
-                <input type="text" name="username" /> <br/>
+                <input type="text" name="username"/> <br/>
                 <>email: </> <br/>
-                <input type="text" name="email" /> <br/>
+                <input type="text" name="email"/> <br/>
                 <>password:</> <br/>
                 <input type="password" name="password" onChange={handleChange}/> <br/>
                 <>confirm password:</> <br/>
                 <input type="password" name="confirm_password" onChange={handleChange}/> <br/>
-                <button disabled = {mismatch}>Submit</button>
+                <button disabled = {isFormInvalid}>Submit</button>
             </form>
             <p hidden = {!mismatch} style={{ color: "red" }} >"password" and "confirm password" must match</p>
             <p hidden = {!wasError.bool} style={{ color: "red" }} >Error registering user: {wasError.error_message}</p>
