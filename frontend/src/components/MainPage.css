@@ -1,0 +1,23 @@
+/* Styles for the main page only. Vite CSS is global, so all class names start with "main-". */
+
+/* Hero banner: dark gradient with white text */
+.main-hero {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 50%, #6366f1 100%);
+    color: #fff;
+  }
+  
+  /* Poster cards lift slightly and get a shadow when hovered */
+  .main-featured-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .main-featured-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.15);
+  }
+  
+  /* All posters get the same shape (2:3, like a movie poster), cropped to fit */
+  .main-featured-poster {
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    width: 100%;
+  }

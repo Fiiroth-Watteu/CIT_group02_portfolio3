@@ -1,8 +1,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 import './TitleDetailsPage.css'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import Pagination from './Pagination'
+import { useAuth } from '../context/AuthContext'
 
 interface TitleDetails {
   url: string
@@ -42,6 +43,23 @@ interface SimilarPage {
   prev: string | null
   next: string | null
 }
+interface RatingHistoryPage {
+  items: {
+    url: string
+    rating_score: number
+  }[]
+  prev: string | null
+  next: string | null
+}
+interface BookmarkPage {
+  items: {
+    title: {
+      url: string
+    }
+  }[]
+  prev: string | null
+  next: string | null
+}
 
 async function getActorPage(url: string): Promise<ActorPage> {
   const response = await fetch(url)
@@ -68,13 +86,8 @@ interface TitleDetailsPageProps {
 }
 
 function TitleDetailsPage({ tconst }: TitleDetailsPageProps) {
-  const [showLogin, setShowLogin] = useState(false)
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
-  const [loginError, setLoginError] = useState('')
-  const [isLoggedIn, setIsLoggedIn] = useState(false)
-  const [userId, setUserId] = useState<number | null>(null)
-  const [token, setToken] = useState('')
+  const { user, token } = useAuth()
+  const navigate = useNavigate()
   const [title, setTitle] = useState<TitleDetails | null>(null)
   const [selectedRating, setSelectedRating] = useState<number | ''>('')
   const [ratingMessage, setRatingMessage] = useState('')
@@ -97,61 +110,122 @@ function TitleDetailsPage({ tconst }: TitleDetailsPageProps) {
   const [similarLoading, setSimilarLoading] = useState(false)
   const [similarError, setSimilarError] = useState('')
   const similarSectionRef = useRef<HTMLDivElement>(null)
-async function handleLogin() {
-  setLoginError('')
+useEffect(() => {
+  let cancelled = false
 
-  try {
-    const response = await fetch('/api/tokens', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ username, password }),
-    })
+  async function checkBookmark() {
+    setIsBookmarked(false)
 
-    const data = await response.json()
-
-    if (!response.ok) {
-      setLoginError(data.error || 'Login failed')
+    if (!user || !token) {
       return
     }
 
-    const id = Number(data.user.split('/').pop())
+    try {
+      let url: string | null =
+        `/api/users/${user.id}/title-bookmarks?limit=100`
 
-    setToken(data.token)
-    setUserId(id)
-    setIsLoggedIn(true)
-    setShowLogin(false)
-    setPassword('')
-    const bookmarkResponse = await fetch(
-      `/api/users/${id}/title-bookmarks`,
-      {
-        headers: {
-          Authorization: `Bearer ${data.token}`,
-        },
+      while (url && !cancelled) {
+        const response = await fetch(url, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        })
+
+        if (!response.ok) {
+          throw new Error('Could not load bookmarks')
+        }
+
+        const data: BookmarkPage = await response.json()
+
+        const alreadyBookmarked = data.items.some(
+          (item) => item.title.url === `/api/titles/${tconst}`
+        )
+
+        if (alreadyBookmarked) {
+          if (!cancelled) {
+            setIsBookmarked(true)
+          }
+          return
+        }
+
+        url = data.next
       }
-    )
-
-    if (bookmarkResponse.ok) {
-      const bookmarkData = await bookmarkResponse.json()
-
-      const alreadyBookmarked = bookmarkData.items.some(
-        (item: { title: { url: string } }) =>
-         item.title.url === `/api/titles/${tconst}`
-      )
-
-      setIsBookmarked(alreadyBookmarked)
+    } catch (error) {
+      if (!cancelled) {
+        console.error('Could not load bookmark:', error)
+      }
     }
-  } catch {
-    setLoginError('Could not connect to the server.')
   }
+
+  checkBookmark()
+
+  return () => {
+    cancelled = true
+  }
+}, [user, token, tconst])
+
+useEffect(() => {
+  let cancelled = false
+
+  async function loadPreviousRating() {
+    setSelectedRating('')
+
+    if (!user || !token) {
+      return
+    }
+
+    try {
+      let url: string | null =
+        `/api/users/${user.id}/ratings?limit=100`
+
+      while (url && !cancelled) {
+        const response = await fetch(url, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        })
+
+        if (!response.ok) {
+  const errorText = await response.text()
+  console.error('Rating API error:', response.status, errorText)
+  throw new Error('Could not load previous rating')
 }
+
+        const data: RatingHistoryPage = await response.json()
+
+        const previousRating = data.items.find(
+          (item) => item.url === `/api/titles/${tconst}`
+        )
+
+        if (previousRating) {
+          if (!cancelled) {
+            setSelectedRating(previousRating.rating_score)
+          }
+          return
+        }
+
+        url = data.next
+      }
+    } catch (error) {
+      if (!cancelled) {
+        console.error('Could not load previous rating:', error)
+      }
+    }
+  }
+
+  loadPreviousRating()
+
+  return () => {
+    cancelled = true
+  }
+}, [user, token, tconst])
+
 async function handleRating() {
   setRatingMessage('')
   setRatingError('')
 
-  if (!isLoggedIn || userId === null || !token) {
-    setRatingError('Please log in first.')
+  if (!user || !token) {
+    navigate('/login')
     return
   }
 
@@ -162,7 +236,7 @@ async function handleRating() {
 
   try {
     const response = await fetch(
-      `/api/users/${userId}/ratings/${tconst}`,
+      `/api/users/${user.id}/ratings/${tconst}`,
       {
         method: 'PUT',
         headers: {
@@ -191,14 +265,14 @@ async function handleBookmark() {
   setBookmarkMessage('')
   setBookmarkError('')
 
-  if (!isLoggedIn || userId === null || !token) {
-    setBookmarkError('Please log in first.')
+  if (!user || !token) {
+    navigate('/login')
     return
   }
 
   try {
     const response = await fetch(
-      `/api/users/${userId}/title-bookmarks`,
+      `/api/users/${user.id}/title-bookmarks`,
       {
         method: 'POST',
         headers: {
@@ -228,14 +302,14 @@ async function handleRemoveBookmark() {
   setBookmarkMessage('')
   setBookmarkError('')
 
-  if (!isLoggedIn || userId === null || !token) {
-    setBookmarkError('Please log in first.')
+  if (!user || !token) {
+    navigate('/login')
     return
   }
 
   try {
     const response = await fetch(
-      `/api/users/${userId}/title-bookmarks/${tconst}`,
+      `/api/users/${user.id}/title-bookmarks/${tconst}`,
       {
         method: 'DELETE',
         headers: {
@@ -259,104 +333,138 @@ async function handleRemoveBookmark() {
   
 
   useEffect(() => {
-    async function fetchTitle() {
-      try {
-        const response = await fetch(`/api/titles/${tconst}`)
+  let cancelled = false
 
-        if (!response.ok) {
-          throw new Error('Could not load movie details')
-        }
+  async function fetchTitle() {
+    setLoading(true)
+    setError('')
+    setTitle(null)
 
-        const data: TitleDetails = await response.json()
+    try {
+      const response = await fetch(`/api/titles/${tconst}`)
+
+      if (!response.ok) {
+        throw new Error('Could not load movie details')
+      }
+
+      const data: TitleDetails = await response.json()
+
+      if (!cancelled) {
         setTitle(data)
-      } catch {
+      }
+    } catch {
+      if (!cancelled) {
         setError('Movie details could not be loaded.')
-      } finally {
+      }
+    } finally {
+      if (!cancelled) {
         setLoading(false)
       }
     }
+  }
 
-    fetchTitle()
-  }, [tconst])
+  fetchTitle()
+
+  return () => {
+    cancelled = true
+  }
+}, [tconst])
 
   // Load popular actors
-  useEffect(() => {
-    const actorsUrl = title?.actors
-    if (typeof actorsUrl !== 'string') return
+useEffect(() => {
+  const actorsUrl = title?.actors
 
-    let cancelled = false
+  if (typeof actorsUrl !== 'string') {
+    setActors([])
+    setActorsPrev(null)
+    setActorsNext(null)
+    setActorsError('')
+    setActorsLoading(false)
+    return
+  }
 
-    async function fetchActors() {
-      setActorsLoading(true)
-      setActorsError('')
+  let cancelled = false
 
-      try {
-        const data = await getActorPage(actorsUrl!)
+  async function fetchActors(url: string) {
+    setActors([])
+    setActorsPrev(null)
+    setActorsNext(null)
+    setActorsLoading(true)
+    setActorsError('')
 
-        if (!cancelled) {
-          setActors(data.items)
-          console.log('Actors pagination:', {
-  total: data.items.length,
-  prev: data.prev,
-  next: data.next,
-})
-          setActorsPrev(data.prev)
-          setActorsNext(data.next)
-        }
-      } catch {
-        if (!cancelled) {
-          setActorsError('Popular actors could not be loaded.')
-        }
-      } finally {
-        if (!cancelled) {
-          setActorsLoading(false)
-        }
+    try {
+      const data = await getActorPage(url)
+
+      if (!cancelled) {
+        setActors(data.items)
+        setActorsPrev(data.prev)
+        setActorsNext(data.next)
+      }
+    } catch {
+      if (!cancelled) {
+        setActorsError('Popular actors could not be loaded.')
+      }
+    } finally {
+      if (!cancelled) {
+        setActorsLoading(false)
       }
     }
+  }
 
-    fetchActors()
+  fetchActors(actorsUrl)
 
-    return () => {
-      cancelled = true
-    }
-  }, [title?.actors])
+  return () => {
+    cancelled = true
+  }
+}, [title?.actors])
 
   // Load similar titles
-  useEffect(() => {
-    const similarUrl = title?.similar
-    if (typeof similarUrl !== 'string') return
+useEffect(() => {
+  const similarUrl = title?.similar
 
-    let cancelled = false
+  if (typeof similarUrl !== 'string') {
+    setSimilarTitles([])
+    setSimilarPrev(null)
+    setSimilarNext(null)
+    setSimilarError('')
+    setSimilarLoading(false)
+    return
+  }
 
-    async function fetchSimilarTitles() {
-      setSimilarLoading(true)
-      setSimilarError('')
+  let cancelled = false
 
-      try {
-        const data = await getSimilarPage(similarUrl!)
+  async function fetchSimilarTitles(url: string) {
+    setSimilarTitles([])
+    setSimilarPrev(null)
+    setSimilarNext(null)
+    setSimilarLoading(true)
+    setSimilarError('')
 
-        if (!cancelled) {
-          setSimilarTitles(data.items)
-          setSimilarPrev(data.prev)
-          setSimilarNext(data.next)
-        }
-      } catch {
-        if (!cancelled) {
-          setSimilarError('Similar titles could not be loaded.')
-        }
-      } finally {
-        if (!cancelled) {
-          setSimilarLoading(false)
-        }
+    try {
+      const data = await getSimilarPage(url)
+
+      if (!cancelled) {
+        setSimilarTitles(data.items)
+        setSimilarPrev(data.prev)
+        setSimilarNext(data.next)
+      }
+    } catch {
+      if (!cancelled) {
+        setSimilarError('Similar titles could not be loaded.')
+      }
+    } finally {
+      if (!cancelled) {
+        setSimilarLoading(false)
       }
     }
+  }
 
-    fetchSimilarTitles()
+  fetchSimilarTitles(similarUrl)
 
-    return () => {
-      cancelled = true
-    }
-  }, [title?.similar])
+  return () => {
+    cancelled = true
+  }
+}, [title?.similar])
 
   async function changeActorPage(url: string) {
     setActorsLoading(true)
@@ -413,70 +521,6 @@ async function handleRemoveBookmark() {
   return (
     <main className="title-page">
       
-{/* Navbar */}
-<nav className="navbar bg-dark" data-bs-theme="dark">
-  <div className="container">
-    <h2 className="navbar-logo text-white">Movies</h2>
-
-    <input
-      type="search"
-      className="form-control mx-3"
-      placeholder="Search titles and persons"
-      aria-label="Search movies"
-    />
-
-    <div className="navbar-account">
-      {isLoggedIn ? (
-        <button type="button" className="btn btn-link text-white">
-          Profile
-        </button>
-      ) : (
-        <button
-          type="button"
-          className="btn btn-link text-white"
-          onClick={() => setShowLogin(true)}
-        >
-          Log in
-        </button>
-      )}
-    </div>
-  </div>
-</nav>
-
-{showLogin && (
-  <div className="login-modal">
-    <div className="login-form">
-      <h2>Log in</h2>
-
-      <input
-        type="text"
-        placeholder="Username"
-        value={username}
-        onChange={(e) => setUsername(e.target.value)}
-      />
-
-      <input
-        type="password"
-        placeholder="Password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
-
-      {loginError && <p className="login-error">{loginError}</p>}
-
-      <button type="button" onClick={handleLogin}>
-        Log in
-      </button>
-
-      <button
-        type="button"
-        onClick={() => setShowLogin(false)}
-      >
-        Cancel
-      </button>
-    </div>
-  </div>
-)}
       {/* Main title information */}
       <section className="title-content">
         <div className="title-main">
@@ -530,7 +574,7 @@ async function handleRemoveBookmark() {
            <button
              type="button"
              onClick={handleRating}
-             disabled={!isLoggedIn}
+
            >
              Save Rating
            </button>
@@ -543,7 +587,7 @@ async function handleRemoveBookmark() {
             className="bookmark-button"
             type="button"
             onClick={isBookmarked ? handleRemoveBookmark : handleBookmark}
-            disabled={!isLoggedIn}
+
           >
             {isBookmarked ? 'Remove Bookmark' : 'Bookmark'}
           </button>
@@ -600,7 +644,9 @@ async function handleRemoveBookmark() {
             ) : (
               similarTitles.map((item) => (
                 <div className="similar-title-row" key={item.url}>
-                  <span>{item.primary_title}</span>
+                  <Link to={item.url.replace('/api', '')}>
+                    {item.primary_title}
+                  </Link>
                   <span>{item.similarity_score}</span>
                 </div>
               ))

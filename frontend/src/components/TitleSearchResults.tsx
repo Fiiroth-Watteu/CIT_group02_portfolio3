@@ -4,6 +4,7 @@ import { ListGroup, Spinner, Alert } from 'react-bootstrap';
 import { searchTitles } from '../services/titles';
 import type { TitleSearchResult, SearchMode } from '../models/title';
 import Pagination from './Pagination';
+import { useAuth } from '../context/AuthContext';
 
 interface Props {
   q: string;
@@ -20,12 +21,13 @@ function TitleSearchResults({ q, mode, offset, onOffsetChange }: Props) {
   const [next, setNext] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const { token } = useAuth();
 
   // Fetch again whenever the query, mode or page changes.
   useEffect(() => {
     setLoading(true);
     setError('');
-    searchTitles(q, mode, 20, offset)
+    searchTitles(q, mode, 20, offset, token)
       .then(page => {
         setItems(page.items);
         setPrev(page.prev);
@@ -33,7 +35,7 @@ function TitleSearchResults({ q, mode, offset, onOffsetChange }: Props) {
       })
       .catch(() => setError('Could not load titles.'))
       .finally(() => setLoading(false));
-  }, [q, mode, offset]);
+  }, [q, mode, offset, token]);
 
   // Pagination gives the backend URL of the new page (e.g. /api/titles?...&offset=20).
   // Only its offset is needed; the parent then updates the frontend URL.

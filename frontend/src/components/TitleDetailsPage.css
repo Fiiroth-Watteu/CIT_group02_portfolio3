@@ -181,18 +181,8 @@ body {
 
 /* Pagination */
 
-.pagination {
-  display: flex;
-  justify-content: space-between;
+.title-page .title-pagination {
   margin-top: 35px;
-}
-
-.pagination button {
-  padding: 9px 16px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  background-color: #f5f5f5;
-  cursor: pointer;
 }
 
 /* Responsive layout */
